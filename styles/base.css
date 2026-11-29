@@ -703,6 +703,7 @@ p {
   max-width: 780px;
   max-height: 90vh;
   overflow-y: auto;
+  overflow-x: hidden;
   background: var(--bg-surface);
   color: var(--ink);
   border-radius: var(--radius-lg);

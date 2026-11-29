@@ -5912,6 +5912,9 @@ div[id="about-tracks"] {
     padding: 14px;
     align-items: start;
   }
+  .sl-leader-photo-btn {
+    align-self: start;
+  }
   .sl-leader-name {
     font-size: 1.06rem;
   }
@@ -6121,6 +6124,10 @@ div[id="about-tracks"] {
 }
 
 @media (max-width: 560px) {
+  .prog-modal-hero {
+    margin: -20px -16px 16px;
+    padding: 20px 48px 16px 16px;
+  }
   .hero-actions,
   .about-hero-actions,
   .sl-hero-actions,
