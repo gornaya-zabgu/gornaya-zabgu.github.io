@@ -1,0 +1,73 @@
+/* Design Tokens for «Горная академия» ЗабГУ & МОСГ */
+:root {
+  /* Palette — Surface & Ink */
+  --bg-page: #f7faf8;
+  --bg-surface: #ffffff;
+  --bg-subtle: #eff5f2;
+  --bg-dark: #0d1c17;
+  --bg-dark-elevated: #142821;
+  --bg-dark-card: #193129;
+
+  --ink: #111d18;
+  --ink-secondary: #34473f;
+  --ink-muted: #52665e;
+  --ink-on-dark: #f4f9f6;
+  --ink-on-dark-muted: #b6c9c0;
+
+  /* Brand Colors */
+  --brand: #0f6e4f;
+  --brand-hover: #0a543b;
+  --brand-bright: #2ee59d;
+  --brand-soft: #e6f4ee;
+  --brand-border: #b6dfd0;
+
+  --accent: #c2722a;
+  --accent-hover: #a55c1c;
+  --accent-soft: #fdf2e7;
+  --accent-border: #efd1b2;
+
+  /* Borders & Dividers */
+  --border: #dae4df;
+  --border-strong: #bccbc4;
+  --border-dark: rgba(255, 255, 255, 0.14);
+
+  /* Semantic Status */
+  --success: #0f7b52;
+  --success-soft: #e5f6ee;
+  --info: #1b6588;
+  --info-soft: #e7f3f9;
+  --warn: #a66016;
+  --warn-soft: #fdf3e6;
+
+  /* Typography */
+  --font-display: 'Manrope', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: 'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', Consolas, 'Courier New', monospace;
+
+  /* Scale */
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.5rem;
+  --text-3xl: clamp(1.5rem, 2.5vw, 2.25rem);
+  --text-hero: clamp(1.55rem, 3.3vw, 2.85rem);
+
+  /* Layout & Spacing */
+  --container: 1280px;
+  --header-h: 76px;
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+
+  /* Shadows */
+  --shadow-xs: 0 1px 2px rgba(13, 28, 23, 0.05);
+  --shadow-sm: 0 4px 14px rgba(13, 28, 23, 0.06);
+  --shadow-md: 0 12px 30px rgba(13, 28, 23, 0.09);
+  --shadow-lg: 0 22px 48px rgba(13, 28, 23, 0.14);
+
+  /* Transitions */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
