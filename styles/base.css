@@ -72,6 +72,11 @@ button {
   padding: 0 24px;
 }
 
+section[id],
+.about-tracks-wrap[id] {
+  scroll-margin-top: 84px;
+}
+
 /* Header & Navigation */
 .site-header {
   position: sticky;
@@ -926,6 +931,29 @@ p {
 @media (max-width: 560px) {
   .container {
     padding: 0 16px;
+  }
+  .mobile-drawer {
+    padding: 14px 16px 20px;
+  }
+  .modal-backdrop {
+    padding: 10px;
+  }
+  .modal-dialog {
+    padding: 20px 16px;
+    max-height: 92vh;
+  }
+  .lightbox-dialog {
+    padding: 12px;
+  }
+  .lightbox-nav {
+    width: 40px;
+    height: 40px;
+  }
+  .toast {
+    left: 16px;
+    right: 16px;
+    bottom: 16px;
+    text-align: center;
   }
   .footer-grid,
   .grid-4 {

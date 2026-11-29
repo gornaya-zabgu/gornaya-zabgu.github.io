@@ -2507,8 +2507,9 @@ div[id="about-tracks"] {
 
 .leader-photo-wrap {
   position: relative;
-  aspect-ratio: 4 / 5;
-  max-height: 360px;
+  width: 100%;
+  height: 350px;
+  flex-shrink: 0;
   background: var(--bg-subtle);
   overflow: hidden;
   border-bottom: 1px solid var(--border);
@@ -2526,7 +2527,7 @@ div[id="about-tracks"] {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: top center;
+  object-position: 50% 14%;
   transition: transform 0.35s var(--ease);
 }
 
@@ -2666,6 +2667,27 @@ div[id="about-tracks"] {
   display: flex;
   flex-direction: column;
   gap: 8px;
+}
+
+.lab-card--no-img {
+  position: relative;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.lab-card--no-img::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #c2722a 0%, #0f6e4f 65%, #2ee59d 100%);
+  pointer-events: none;
+}
+
+.lab-card--no-img .lab-card-body {
+  padding: 22px;
+  gap: 10px;
 }
 
 .track-chip-grid {
@@ -5767,7 +5789,6 @@ div[id="about-tracks"] {
   .campus-grid,
   .campus-grid--portraits,
   .campus-grid--landscapes,
-  .campus-route-list,
   .donut-layout,
   .timeline-grid,
   .filter-controls,
@@ -5780,11 +5801,74 @@ div[id="about-tracks"] {
     grid-template-columns: minmax(0, 1fr);
   }
   .campus-stage {
-    min-height: 300px;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .campus-stage-img {
+    width: 100%;
+    height: 260px;
+    max-height: 260px;
+  }
+  .campus-stage.is-portrait .campus-stage-img {
+    width: auto;
+    max-width: 100%;
+    height: 310px;
+    max-height: 310px;
   }
   .campus-stage-overlay {
-    padding: 40px 14px 14px;
-    flex-wrap: wrap;
+    position: relative;
+    inset: auto;
+    z-index: 3;
+    width: 100%;
+    padding: 12px 14px;
+    background: #0a1813;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 10px;
+    pointer-events: auto;
+  }
+  .campus-stage-overlay > div {
+    min-width: 0;
+    flex: 1;
+  }
+  .campus-stage-overlay .showcase-controls {
+    flex-shrink: 0;
+  }
+  .campus-route-list {
+    display: flex;
+    flex-direction: row;
+    overflow-x: auto;
+    gap: 8px;
+    padding-bottom: 4px;
+    scroll-snap-type: x proximity;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .campus-route-list::-webkit-scrollbar {
+    display: none;
+  }
+  .campus-route-item {
+    flex: 0 0 245px;
+    width: auto;
+    scroll-snap-align: start;
+  }
+  .page-anchor-row {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .page-anchor-row::-webkit-scrollbar {
+    display: none;
+  }
+  .page-anchor-chip {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+  .leader-photo-wrap {
+    height: 320px;
   }
   .timeline-rail {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -5807,6 +5891,10 @@ div[id="about-tracks"] {
   .lab-card {
     grid-template-columns: minmax(0, 1fr);
   }
+  .lab-card img {
+    height: 200px;
+    min-height: 0;
+  }
   .sl-hero {
     padding: 26px 0 30px;
   }
@@ -5822,6 +5910,7 @@ div[id="about-tracks"] {
     grid-template-columns: 112px minmax(0, 1fr);
     gap: 14px;
     padding: 14px;
+    align-items: start;
   }
   .sl-leader-name {
     font-size: 1.06rem;
@@ -5839,14 +5928,25 @@ div[id="about-tracks"] {
   .sl-minister-foot {
     padding: 9px 12px 10px;
     flex-wrap: wrap;
+    font-size: 0.72rem;
+    gap: 6px;
   }
   .sl-dir-nav {
-    padding: 4px;
-    gap: 4px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding: 5px;
+    gap: 5px;
+  }
+  .sl-dir-nav::-webkit-scrollbar {
+    display: none;
   }
   .sl-dir-tab {
-    padding: 8px 10px;
-    font-size: 0.78rem;
+    flex-shrink: 0;
+    white-space: nowrap;
+    padding: 8px 12px;
+    font-size: 0.8rem;
   }
   .sl-dir-stage {
     padding: 18px 16px;
@@ -5943,17 +6043,18 @@ div[id="about-tracks"] {
     padding: 18px 16px 16px 20px;
   }
   .prog-card-kpis {
+    grid-template-columns: minmax(0, 0.82fr) minmax(0, 0.78fr) minmax(0, 1.4fr) auto;
     padding: 10px 10px;
     gap: 6px;
   }
   .prog-kpi-item + .prog-kpi-item {
-    padding-left: 8px;
+    padding-left: 7px;
   }
   .prog-kpi-num {
-    font-size: 1.04rem;
+    font-size: 0.94rem;
   }
   .prog-kpi-sub {
-    font-size: 0.7rem;
+    font-size: 0.68rem;
   }
   .prog-card-arrow {
     width: 28px;
@@ -6006,6 +6107,10 @@ div[id="about-tracks"] {
   .ct-quick-lbl {
     font-size: 0.65rem;
   }
+  .ct-copy-btn {
+    padding: 6px 10px;
+    min-height: 30px;
+  }
   .ct-cards-grid,
   .ct-depts-grid {
     grid-template-columns: minmax(0, 1fr);
@@ -6016,6 +6121,20 @@ div[id="about-tracks"] {
 }
 
 @media (max-width: 560px) {
+  .hero-actions,
+  .about-hero-actions,
+  .sl-hero-actions,
+  .ct-hero-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .hero-actions .btn,
+  .about-hero-actions .btn,
+  .sl-hero-actions .btn,
+  .ct-hero-actions .btn {
+    width: 100%;
+    justify-content: center;
+  }
   .modal-partner-head {
     flex-direction: column;
     align-items: flex-start;
@@ -6034,6 +6153,18 @@ div[id="about-tracks"] {
   }
   .sl-ministers-grid {
     gap: 10px;
+  }
+  .prog-card-kpis {
+    padding: 9px 8px;
+    gap: 5px;
+  }
+  .prog-kpi-num {
+    font-size: 0.86rem;
+  }
+  .prog-card-arrow {
+    width: 26px;
+    height: 26px;
+    font-size: 0.85rem;
   }
 }
 

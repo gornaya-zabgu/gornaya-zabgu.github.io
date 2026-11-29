@@ -377,9 +377,10 @@
     }).join('');
 
     var labsHtml = D.labs.map(function (lab) {
+      var hasImg = Boolean(lab.image && lab.image.src);
       return (
-        '<article class="card card--interactive lab-card">' +
-          renderImg(lab.image, '', false) +
+        '<article class="card card--interactive lab-card' + (hasImg ? '' : ' lab-card--no-img') + '">' +
+          (hasImg ? renderImg(lab.image, '', false) : '') +
           '<div class="lab-card-body">' +
             '<div><span class="tag tag--copper">' + esc(lab.badge) + '</span></div>' +
             '<h3 style="font-size:1.05rem;font-weight:800;">' + esc(lab.title) + '</h3>' +
@@ -499,7 +500,7 @@
             '<div>' +
               '<span class="eyebrow">ул. Кастринская, д. 1, корп. 2</span>' +
               '<h2 class="section-title">Виртуальная экскурсия по корпусу и пространствам</h2>' +
-              '<p class="section-lead">Выбирайте точку маршрута справа — от главного крыльца и брендированных коридоров («Удоканская медь», «Студенты ЗабГУ на вес золота!») до лаборатории обогащения и аудитории «БЫСТРА».</p>' +
+              '<p class="section-lead">Выбирайте точку маршрута — от главного крыльца и брендированных коридоров («Удоканская медь», «Студенты ЗабГУ на вес золота!») до лаборатории обогащения и аудитории «БЫСТРА».</p>' +
             '</div>' +
             '<div style="display:flex;flex-wrap:wrap;gap:8px;">' +
               '<a href="' + esc(D.contacts.academy.map2gisUrl) + '" target="_blank" rel="noopener noreferrer" class="btn btn--secondary btn--sm">2ГИС ↗</a>' +
