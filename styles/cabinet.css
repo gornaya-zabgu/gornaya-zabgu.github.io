@@ -126,6 +126,14 @@
   color: var(--ink-secondary);
 }
 
+.cab-role-card .btn {
+  width: 100%;
+  justify-content: center;
+  white-space: normal;
+  text-align: center;
+  line-height: 1.25;
+}
+
 .cab-custom-login-sec {
   padding: 34px 0 48px;
 }

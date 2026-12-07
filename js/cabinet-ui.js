@@ -1013,7 +1013,7 @@
           '<div class="cab-role-demo-meta">' +
             '<span>Демо-профиль: <strong>' + esc(role.defaultProfile.name) + '</strong></span>' +
           '</div>' +
-          '<button type="button" class="btn btn--primary btn--sm" data-cab-login-role="' + esc(rId) + '">Войти как «' + esc(role.label) + '» <span class="btn-arrow" aria-hidden="true">→</span></button>' +
+          '<button type="button" class="btn btn--primary btn--sm" data-cab-login-role="' + esc(rId) + '" aria-label="Войти как ' + esc(role.label) + '">Войти в кабинет <span class="btn-arrow" aria-hidden="true">→</span></button>' +
         '</article>'
       );
     }).join('');
