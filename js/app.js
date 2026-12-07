@@ -1,5 +1,6 @@
 /* Interactive Application Controller for «Горная академия» ЗабГУ & МОСГ */
 (function () {
+  var CABINET_ENABLED = false;
   var ROUTES = ['home', 'about', 'programs', 'student-life', 'contacts', 'cabinet'];
   var TITLES = {
     'home': 'Горная академия ЗабГУ — Горное дело начинается здесь',
@@ -342,6 +343,36 @@
     };
   }
 
+  function renderCabinetMaintenance() {
+    return (
+      '<section class="cab-auth-hero">' +
+        '<div class="banner-spotlight" aria-hidden="true"></div>' +
+        '<div class="container">' +
+          '<div class="breadcrumb"><a href="#home" data-route-link="home">Главная</a> <span>/</span> <span>Личный кабинет</span></div>' +
+          '<span class="eyebrow eyebrow--dark" style="margin-bottom:14px;">В разработке</span>' +
+          '<h1 class="cab-hero-title">Личный кабинет <span class="slogan-line">на доработке</span></h1>' +
+          '<p class="cab-hero-lead">Сервис для студентов, абитуриентов, преподавателей и актива МОСГ временно закрыт на доработку. Все остальные разделы портала работают в обычном режиме.</p>' +
+          '<div style="margin-top:24px;">' +
+            '<a href="#home" class="btn btn--primary" data-route-link="home">Вернуться на главную <span class="btn-arrow" aria-hidden="true">→</span></a>' +
+          '</div>' +
+        '</div>' +
+      '</section>' +
+      '<section class="section">' +
+        '<div class="container">' +
+          '<div class="card" style="max-width:720px;padding:28px;border-top:3px solid var(--brand);">' +
+            '<span class="eyebrow">Горная академия ЗабГУ</span>' +
+            '<h2 style="margin-top:10px;font-size:1.3rem;">Раздел готовится к запуску</h2>' +
+            '<p style="margin-top:8px;color:var(--ink-secondary);line-height:1.58;">Сейчас команда дорабатывает функционал личного кабинета и интеграцию с сервисами Горной академии. Пока вы можете изучить программы подготовки, калькулятор и контакты кафедр на основном портале.</p>' +
+            '<div style="margin-top:18px;display:flex;flex-wrap:wrap;gap:10px;">' +
+              '<a href="#programs" class="btn btn--primary btn--sm" data-route-link="programs">Программы и приём 2026</a>' +
+              '<a href="#contacts" class="btn btn--secondary btn--sm" data-route-link="contacts">Контакты деканата (каб. 09-413)</a>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+      '</section>'
+    );
+  }
+
   function renderCurrentRoute(preserveFocusId) {
     var root = document.getElementById('app-root');
     if (!root || !window.GA_RENDER) return;
@@ -355,14 +386,14 @@
     else if (state.route === 'programs') root.innerHTML = R.programs(state);
     else if (state.route === 'student-life') root.innerHTML = R.studentLife(state);
     else if (state.route === 'contacts') root.innerHTML = R.contacts(state);
-    else if (state.route === 'cabinet' && window.GA_CABINET_UI) root.innerHTML = window.GA_CABINET_UI.render(state);
+    else if (state.route === 'cabinet') root.innerHTML = (CABINET_ENABLED && window.GA_CABINET_UI) ? window.GA_CABINET_UI.render(state) : renderCabinetMaintenance();
 
     lastRenderedRoute = state.route;
     root.classList.toggle('ga-no-hero-replay', !isNewRoute);
 
     document.title = TITLES[state.route] || TITLES.home;
     updateNavHighlight(isInitialRender);
-    if (window.GA_CABINET_UI && window.GA_CABINET_UI.syncHeaderBtn) {
+    if (CABINET_ENABLED && window.GA_CABINET_UI && window.GA_CABINET_UI.syncHeaderBtn) {
       window.GA_CABINET_UI.syncHeaderBtn(state.route);
     }
 
@@ -624,7 +655,7 @@
       '<div style="margin-top:20px;padding-top:14px;border-top:1px solid var(--border);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">' +
         '<span style="font-size:0.84rem;color:var(--ink-muted);">Источник: приёмная комиссия ЗабГУ</span>' +
         '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">' +
-          (window.GA_CABINET_STORE
+          (CABINET_ENABLED && window.GA_CABINET_STORE
             ? (function () {
                 var fav = window.GA_CABINET_STORE.isFavoriteProgram(p.id);
                 return '<button type="button" class="btn btn--secondary btn--sm cab-modal-fav-btn' + (fav ? ' is-fav' : '') + '" data-cab-fav-prog="' + esc(p.id) + '">' + (fav ? '★ В избранном' : '☆ В избранное') + '</button>';
@@ -841,7 +872,7 @@
       return;
     }
 
-    if (window.GA_CABINET_UI && window.GA_CABINET_UI.handleClick(e, cabinetApi())) {
+    if (CABINET_ENABLED && window.GA_CABINET_UI && window.GA_CABINET_UI.handleClick(e, cabinetApi())) {
       return;
     }
 
@@ -1230,7 +1261,7 @@
   }
 
   document.addEventListener('input', function (e) {
-    if (window.GA_CABINET_UI && window.GA_CABINET_UI.handleInput(e, cabinetApi())) {
+    if (CABINET_ENABLED && window.GA_CABINET_UI && window.GA_CABINET_UI.handleInput(e, cabinetApi())) {
       return;
     }
     var id = e.target.id;
@@ -1242,13 +1273,13 @@
   });
 
   document.addEventListener('submit', function (e) {
-    if (window.GA_CABINET_UI) {
+    if (CABINET_ENABLED && window.GA_CABINET_UI) {
       window.GA_CABINET_UI.handleSubmit(e, cabinetApi());
     }
   });
 
   document.addEventListener('change', function (e) {
-    if (window.GA_CABINET_UI) {
+    if (CABINET_ENABLED && window.GA_CABINET_UI) {
       window.GA_CABINET_UI.handleChange(e, cabinetApi());
     }
   });
@@ -1266,7 +1297,12 @@
     var accountBtn = document.getElementById('btn-account');
     if (accountBtn) {
       accountBtn.addEventListener('click', function () {
-        navigateTo('cabinet');
+        if (CABINET_ENABLED) {
+          navigateTo('cabinet');
+        } else {
+          closeMobileDrawer();
+          showToast('Личный кабинет на доработке');
+        }
       });
     }
 
