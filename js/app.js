@@ -1,12 +1,13 @@
 /* Interactive Application Controller for «Горная академия» ЗабГУ & МОСГ */
 (function () {
-  var ROUTES = ['home', 'about', 'programs', 'student-life', 'contacts'];
+  var ROUTES = ['home', 'about', 'programs', 'student-life', 'contacts', 'cabinet'];
   var TITLES = {
     'home': 'Горная академия ЗабГУ — Горное дело начинается здесь',
     'about': 'Об академии: корпус, история, кафедры, НОЦ — Горная академия ЗабГУ',
     'programs': 'Программы подготовки, стоимость и калькулятор ЕГЭ 2026 — Горная академия ЗабГУ',
     'student-life': 'Студенческая жизнь и актив МОСГ — Горная академия ЗабГУ',
-    'contacts': 'Контакты и вход в корпус — Горная академия ЗабГУ'
+    'contacts': 'Контакты и вход в корпус — Горная академия ЗабГУ',
+    'cabinet': 'Личный кабинет — Горная академия ЗабГУ'
   };
 
   var state = {
@@ -332,6 +333,15 @@
   var routeTransitionTimer = null;
   var routeEnterTimer = null;
 
+  function cabinetApi() {
+    return {
+      render: function () { renderCurrentRoute(); },
+      toast: showToast,
+      openProgram: openProgramModal,
+      goto: navigateTo
+    };
+  }
+
   function renderCurrentRoute(preserveFocusId) {
     var root = document.getElementById('app-root');
     if (!root || !window.GA_RENDER) return;
@@ -345,12 +355,16 @@
     else if (state.route === 'programs') root.innerHTML = R.programs(state);
     else if (state.route === 'student-life') root.innerHTML = R.studentLife(state);
     else if (state.route === 'contacts') root.innerHTML = R.contacts(state);
+    else if (state.route === 'cabinet' && window.GA_CABINET_UI) root.innerHTML = window.GA_CABINET_UI.render(state);
 
     lastRenderedRoute = state.route;
     root.classList.toggle('ga-no-hero-replay', !isNewRoute);
 
     document.title = TITLES[state.route] || TITLES.home;
     updateNavHighlight(isInitialRender);
+    if (window.GA_CABINET_UI && window.GA_CABINET_UI.syncHeaderBtn) {
+      window.GA_CABINET_UI.syncHeaderBtn(state.route);
+    }
 
     if (!preserveFocusId) {
       initScrollReveals(isNewRoute);
@@ -609,7 +623,15 @@
         : '') +
       '<div style="margin-top:20px;padding-top:14px;border-top:1px solid var(--border);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">' +
         '<span style="font-size:0.84rem;color:var(--ink-muted);">Источник: приёмная комиссия ЗабГУ</span>' +
-        '<a href="' + esc(p.url) + '" target="_blank" rel="noopener noreferrer" class="btn btn--primary btn--sm">Открыть карточку на priem.zabgu.ru ↗</a>' +
+        '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">' +
+          (window.GA_CABINET_STORE
+            ? (function () {
+                var fav = window.GA_CABINET_STORE.isFavoriteProgram(p.id);
+                return '<button type="button" class="btn btn--secondary btn--sm cab-modal-fav-btn' + (fav ? ' is-fav' : '') + '" data-cab-fav-prog="' + esc(p.id) + '">' + (fav ? '★ В избранном' : '☆ В избранное') + '</button>';
+              })()
+            : '') +
+          '<a href="' + esc(p.url) + '" target="_blank" rel="noopener noreferrer" class="btn btn--primary btn--sm">Открыть карточку на priem.zabgu.ru ↗</a>' +
+        '</div>' +
       '</div>';
 
     var modal = document.getElementById('article-modal');
@@ -816,6 +838,10 @@
       e.preventDefault();
       var targetRoute = routeEl.getAttribute('data-route') || routeEl.getAttribute('data-route-link');
       navigateTo(targetRoute);
+      return;
+    }
+
+    if (window.GA_CABINET_UI && window.GA_CABINET_UI.handleClick(e, cabinetApi())) {
       return;
     }
 
@@ -1204,11 +1230,26 @@
   }
 
   document.addEventListener('input', function (e) {
+    if (window.GA_CABINET_UI && window.GA_CABINET_UI.handleInput(e, cabinetApi())) {
+      return;
+    }
     var id = e.target.id;
     if (id === 'prog-search') {
       state.progSearch = e.target.value;
       state.progPage = 1;
       renderCurrentRoute('prog-search');
+    }
+  });
+
+  document.addEventListener('submit', function (e) {
+    if (window.GA_CABINET_UI) {
+      window.GA_CABINET_UI.handleSubmit(e, cabinetApi());
+    }
+  });
+
+  document.addEventListener('change', function (e) {
+    if (window.GA_CABINET_UI) {
+      window.GA_CABINET_UI.handleChange(e, cabinetApi());
     }
   });
 
@@ -1225,8 +1266,7 @@
     var accountBtn = document.getElementById('btn-account');
     if (accountBtn) {
       accountBtn.addEventListener('click', function () {
-        closeMobileDrawer();
-        showToast('Личный кабинет находится в разработке');
+        navigateTo('cabinet');
       });
     }
 
@@ -1323,7 +1363,7 @@
           card.style.setProperty('--card-x', (e.clientX - cr.left).toFixed(1) + 'px');
           card.style.setProperty('--card-y', (e.clientY - cr.top).toFixed(1) + 'px');
         }
-        var hero = e.target.closest('.home-hero, .about-hero, .prog-hero, .sl-hero, .ct-hero, .page-banner');
+        var hero = e.target.closest('.home-hero, .about-hero, .prog-hero, .sl-hero, .ct-hero, .page-banner, .cab-auth-hero, .cab-hero');
         if (!hero) return;
         var rect = hero.getBoundingClientRect();
         hero.style.setProperty('--spot-x', (e.clientX - rect.left).toFixed(1) + 'px');

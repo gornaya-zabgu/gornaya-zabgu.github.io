@@ -1629,6 +1629,7 @@
     renderPartnerLogo: renderPartnerLogo,
     getNews: getNews,
     renderProgramExamPills: renderProgramExamPills,
+    getProgramExamStructure: getProgramExamStructure,
     extractPassingScore2026: extractPassingScore2026,
     home: home,
     about: about,
