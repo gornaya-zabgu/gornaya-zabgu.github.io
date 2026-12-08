@@ -8,7 +8,9 @@ import json
 import os
 from pathlib import Path
 import sys
+import threading
 import urllib.parse
+import webbrowser
 
 if __package__ in (None, ''):
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -599,22 +601,56 @@ def create_server(host='127.0.0.1', port=8080, db_path=None, root_dir=None, sche
 
 
 def main():
+    if hasattr(sys.stdout, 'reconfigure'):
+        sys.stdout.reconfigure(encoding='utf-8', errors='replace')
+    if hasattr(sys.stderr, 'reconfigure'):
+        sys.stderr.reconfigure(encoding='utf-8', errors='replace')
+
     parser = argparse.ArgumentParser(description='Локальный сервер Личного кабинета Горной академии ЗабГУ')
     parser.add_argument('--host', default=os.environ.get('GA_HOST', '127.0.0.1'))
     parser.add_argument('--port', type=int, default=int(os.environ.get('GA_PORT', '8080')))
     parser.add_argument('--db', default=os.environ.get('GA_DB_PATH', ''))
+    parser.add_argument('--open-browser', action='store_true', help='Открыть кабинет в браузере после запуска')
     args = parser.parse_args()
 
     os.environ.setdefault('GA_VERBOSE_LOG', '1')
-    server = create_server(host=args.host, port=args.port, db_path=args.db or None)
+    try:
+        server = create_server(host=args.host, port=args.port, db_path=args.db or None)
+    except OSError as exc:
+        print(
+            f'[Ошибка] Не удалось запустить сервер на {args.host}:{args.port}: {exc}',
+            file=sys.stderr,
+            flush=True,
+        )
+        print(
+            f'Возможно, сервер уже запущен — проверьте http://localhost:{args.port}/#cabinet '
+            'или задайте другой порт через переменную GA_PORT.',
+            file=sys.stderr,
+            flush=True,
+        )
+        sys.exit(1)
+
     actual_port = server.server_address[1]
-    print(f'Сервер Личного кабинета Горной академии ЗабГУ запущен: http://{args.host}:{actual_port}/')
-    print(f'SQLite база данных: {server.db.db_path}')
-    print('Для остановки нажмите Ctrl+C.')
+    cabinet_url = f'http://localhost:{actual_port}/#cabinet'
+    print('===============================================================', flush=True)
+    print('  Горная академия ЗабГУ — Сервер Личного кабинета', flush=True)
+    print(f'  Адрес в браузере: {cabinet_url}', flush=True)
+    if args.host == '0.0.0.0':
+        print(f'  Режим локальной сети (--lan): доступ на порт {actual_port}', flush=True)
+    print(f'  SQLite база данных: {server.db.db_path}', flush=True)
+    print('  Не закрывайте это окно, пока пользуетесь кабинетом.', flush=True)
+    print('  Для остановки нажмите Ctrl+C.', flush=True)
+    print('===============================================================', flush=True)
+
+    if args.open_browser and os.environ.get('GA_NO_BROWSER') != '1':
+        timer = threading.Timer(0.8, lambda: webbrowser.open(cabinet_url))
+        timer.daemon = True
+        timer.start()
+
     try:
         server.serve_forever()
     except KeyboardInterrupt:
-        print('\nОстановка сервера...')
+        print('\nОстановка сервера...', flush=True)
     finally:
         server.server_close()
 
