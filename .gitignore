@@ -4,3 +4,10 @@ Thumbs.db
 *.tmp
 *.log
 *.bak
+server/data/
+server/.env
+**/__pycache__/
+*.pyc
+*.db
+*.db-wal
+*.db-shm

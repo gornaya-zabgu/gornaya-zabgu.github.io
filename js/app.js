@@ -1,6 +1,6 @@
 /* Interactive Application Controller for «Горная академия» ЗабГУ & МОСГ */
 (function () {
-  var CABINET_ENABLED = false;
+  var CABINET_ENABLED = Boolean(window.GA_SERVER_MODE);
   var ROUTES = ['home', 'about', 'programs', 'student-life', 'contacts', 'cabinet'];
   var TITLES = {
     'home': 'Горная академия ЗабГУ — Горное дело начинается здесь',
@@ -334,6 +334,10 @@
   var routeTransitionTimer = null;
   var routeEnterTimer = null;
 
+  function activeCabinetUi() {
+    return window.GA_SERVER_MODE ? window.GA_CABINET_SERVER_UI : window.GA_CABINET_UI;
+  }
+
   function cabinetApi() {
     return {
       render: function () { renderCurrentRoute(); },
@@ -386,15 +390,19 @@
     else if (state.route === 'programs') root.innerHTML = R.programs(state);
     else if (state.route === 'student-life') root.innerHTML = R.studentLife(state);
     else if (state.route === 'contacts') root.innerHTML = R.contacts(state);
-    else if (state.route === 'cabinet') root.innerHTML = (CABINET_ENABLED && window.GA_CABINET_UI) ? window.GA_CABINET_UI.render(state) : renderCabinetMaintenance();
+    else if (state.route === 'cabinet') {
+      var cabUi = activeCabinetUi();
+      root.innerHTML = (CABINET_ENABLED && cabUi) ? cabUi.render(state) : renderCabinetMaintenance();
+    }
 
     lastRenderedRoute = state.route;
     root.classList.toggle('ga-no-hero-replay', !isNewRoute);
 
     document.title = TITLES[state.route] || TITLES.home;
     updateNavHighlight(isInitialRender);
-    if (CABINET_ENABLED && window.GA_CABINET_UI && window.GA_CABINET_UI.syncHeaderBtn) {
-      window.GA_CABINET_UI.syncHeaderBtn(state.route);
+    var cabUiSync = activeCabinetUi();
+    if (CABINET_ENABLED && cabUiSync && cabUiSync.syncHeaderBtn) {
+      cabUiSync.syncHeaderBtn(state.route);
     }
 
     if (!preserveFocusId) {
@@ -872,7 +880,8 @@
       return;
     }
 
-    if (CABINET_ENABLED && window.GA_CABINET_UI && window.GA_CABINET_UI.handleClick(e, cabinetApi())) {
+    var cabUiClick = activeCabinetUi();
+    if (CABINET_ENABLED && cabUiClick && cabUiClick.handleClick(e, cabinetApi())) {
       return;
     }
 
@@ -1261,7 +1270,8 @@
   }
 
   document.addEventListener('input', function (e) {
-    if (CABINET_ENABLED && window.GA_CABINET_UI && window.GA_CABINET_UI.handleInput(e, cabinetApi())) {
+    var cabUiInput = activeCabinetUi();
+    if (CABINET_ENABLED && cabUiInput && cabUiInput.handleInput(e, cabinetApi())) {
       return;
     }
     var id = e.target.id;
@@ -1273,14 +1283,16 @@
   });
 
   document.addEventListener('submit', function (e) {
-    if (CABINET_ENABLED && window.GA_CABINET_UI) {
-      window.GA_CABINET_UI.handleSubmit(e, cabinetApi());
+    var cabUiSubmit = activeCabinetUi();
+    if (CABINET_ENABLED && cabUiSubmit) {
+      cabUiSubmit.handleSubmit(e, cabinetApi());
     }
   });
 
   document.addEventListener('change', function (e) {
-    if (CABINET_ENABLED && window.GA_CABINET_UI) {
-      window.GA_CABINET_UI.handleChange(e, cabinetApi());
+    var cabUiChange = activeCabinetUi();
+    if (CABINET_ENABLED && cabUiChange) {
+      cabUiChange.handleChange(e, cabinetApi());
     }
   });
 
@@ -1296,6 +1308,23 @@
 
     var accountBtn = document.getElementById('btn-account');
     if (accountBtn) {
+      if (CABINET_ENABLED) {
+        accountBtn.setAttribute('title', 'Личный кабинет');
+        accountBtn.setAttribute('aria-label', 'Личный кабинет');
+        var drawerList = mobileDrawer && (mobileDrawer.querySelector('.mobile-nav-list') || mobileDrawer.querySelector('nav') || mobileDrawer);
+        if (drawerList && !drawerList.querySelector('[data-route="cabinet"]')) {
+          var cabLink = document.createElement('a');
+          cabLink.href = '#cabinet';
+          cabLink.className = 'nav-tab';
+          cabLink.setAttribute('data-route', 'cabinet');
+          cabLink.textContent = 'Личный кабинет';
+          drawerList.appendChild(cabLink);
+        }
+        var cabInit = activeCabinetUi();
+        if (cabInit && cabInit.init) {
+          cabInit.init(cabinetApi());
+        }
+      }
       accountBtn.addEventListener('click', function () {
         if (CABINET_ENABLED) {
           navigateTo('cabinet');
