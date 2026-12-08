@@ -41,16 +41,10 @@
 
   var DAY_NAMES = ['Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'];
 
-  var DEMO_ACCOUNTS = [
-    { label: 'Студент (тест)', email: 'student@test.local', pass: 'TestStudent2026!' },
-    { label: 'Деканат (тест)', email: 'dean@test.local', pass: 'TestDean2026!' },
-    { label: 'МОСГ (тест)', email: 'mosg@test.local', pass: 'TestMosg2026!' },
-    { label: 'Админ (тест)', email: 'admin@test.local', pass: 'TestAdmin2026!' }
-  ];
-
   var state = {
     initialized: false,
     loadingAuth: true,
+    hasAdmin: true,
     user: null,
     authMode: 'login',
     authError: '',
@@ -111,12 +105,18 @@
       phone: '',
       saving: false
     },
+    passwordForm: {
+      current_password: '',
+      new_password: '',
+      saving: false
+    },
     admin: {
       users: [],
       loading: false,
       roleFilter: 'all',
       draftRoles: {},
       draftActive: {},
+      draftPasswords: {},
       showCreate: false,
       newUser: {
         email: '',
@@ -289,6 +289,7 @@
         state.admin.users.forEach(function (u) {
           state.admin.draftRoles[u.id] = u.role;
           state.admin.draftActive[u.id] = Boolean(u.is_active);
+          state.admin.draftPasswords[u.id] = '';
         });
       }
       rerenderIfVisible();
@@ -302,6 +303,7 @@
     state.loadingAuth = true;
     apiRequest('GET', '/api/auth/me', null, function (err, data) {
       state.loadingAuth = false;
+      state.hasAdmin = (data && typeof data.has_admin === 'boolean') ? data.has_admin : true;
       if (!err && data && data.authenticated && data.user) {
         applyAuthenticatedUser(data.user);
         refreshAllModules();
@@ -343,21 +345,17 @@
      ========================================================= */
 
   function renderAuthScreen() {
-    var demoBtns = DEMO_ACCOUNTS.map(function (acc, idx) {
-      return (
-        '<button type="button" class="btn btn-outline btn-sm cab-srv-demo-btn" data-srv-action="fill-demo" data-idx="' + idx + '">' +
-        esc(acc.label) +
-        '</button>'
-      );
-    }).join('');
+    var setupNotice = !state.hasAdmin
+      ? '<div class="cab-srv-alert is-info"><strong>Первичная настройка:</strong> главный администратор ещё не создан. На компьютере с сервером запустите <code>create-admin.bat</code> и задайте логин/пароль.</div>'
+      : '';
 
     var loginPane =
       '<form class="cab-form-card panel cab-srv-auth-card" data-srv-form="login">' +
       '  <div class="cab-form-title">Вход в Личный кабинет</div>' +
-      '  <p class="cab-srv-muted">Используйте выданный аккаунт или выберите вымышленный тестовый профиль ниже.</p>' +
+      '  <p class="cab-srv-muted">Введите email и пароль, выданные администратором или полученные при регистрации студента.</p>' +
       '  <div class="cab-field">' +
       '    <label for="srv-login-email">Email</label>' +
-      '    <input id="srv-login-email" type="email" required autocomplete="username" data-srv-bind="loginForm.email" value="' + esc(state.loginForm.email) + '" placeholder="student@test.local">' +
+      '    <input id="srv-login-email" type="email" required autocomplete="username" data-srv-bind="loginForm.email" value="' + esc(state.loginForm.email) + '" placeholder="email@example.ru">' +
       '  </div>' +
       '  <div class="cab-field">' +
       '    <label for="srv-login-pass">Пароль</label>' +
@@ -366,10 +364,6 @@
       (state.authError ? '<div class="cab-srv-alert is-err">' + esc(state.authError) + '</div>' : '') +
       '  <div class="cab-srv-actions-row">' +
       '    <button type="submit" class="btn btn-primary"' + (state.authBusy ? ' disabled' : '') + '>' + (state.authBusy ? 'Вход...' : 'Войти в кабинет') + '</button>' +
-      '  </div>' +
-      '  <div class="cab-srv-demo-box">' +
-      '    <div class="cab-srv-demo-title">Быстрое заполнение тестовыми аккаунтами (без реальных ПДн):</div>' +
-      '    <div class="cab-srv-demo-grid">' + demoBtns + '</div>' +
       '  </div>' +
       '</form>';
 
@@ -380,7 +374,7 @@
       '  <div class="cab-form-row">' +
       '    <div class="cab-field">' +
       '      <label for="srv-reg-name">ФИО полностью *</label>' +
-      '      <input id="srv-reg-name" type="text" required data-srv-bind="regForm.full_name" value="' + esc(state.regForm.full_name) + '" placeholder="Петров Максим Сергеевич (тест)">' +
+      '      <input id="srv-reg-name" type="text" required data-srv-bind="regForm.full_name" value="' + esc(state.regForm.full_name) + '" placeholder="Иванов Иван Иванович">' +
       '    </div>' +
       '    <div class="cab-field">' +
       '      <label for="srv-reg-group">Учебная группа</label>' +
@@ -390,7 +384,7 @@
       '  <div class="cab-form-row">' +
       '    <div class="cab-field">' +
       '      <label for="srv-reg-email">Email *</label>' +
-      '      <input id="srv-reg-email" type="email" required data-srv-bind="regForm.email" value="' + esc(state.regForm.email) + '" placeholder="student2@test.local">' +
+      '      <input id="srv-reg-email" type="email" required data-srv-bind="regForm.email" value="' + esc(state.regForm.email) + '" placeholder="student@example.ru">' +
       '    </div>' +
       '    <div class="cab-field">' +
       '      <label for="srv-reg-pass">Пароль (от 6 символов) *</label>' +
@@ -417,16 +411,17 @@
       '<section class="page-hero">' +
       '  <div class="container">' +
       '    <div class="breadcrumbs"><a href="#home" data-route-link="home">Главная</a> <span>/</span> <span>Личный кабинет</span></div>' +
-      '    <span class="eyebrow">Локальный сервер · SQLite</span>' +
+      '    <span class="eyebrow">Сервер · SQLite</span>' +
       '    <h1>Личный кабинет Горной академии ЗабГУ</h1>' +
-      '    <p class="hero-lead">Тестовая серверная версия: расписание с zabgu.ru, портфолио достижений ПГАС и онлайн-заказ справок в деканат (каб. 09-413).</p>' +
+      '    <p class="hero-lead">Расписание с zabgu.ru, портфолио достижений ПГАС и онлайн-заказ справок в деканат (каб. 09-413).</p>' +
       '  </div>' +
       '</section>' +
       '<section class="section">' +
       '  <div class="container cab-srv-auth-wrap">' +
       '    <div class="cab-srv-privacy-note panel">' +
-      '      <strong>Защита данных при тестировании:</strong> база данных <code>server/data/cabinet.db</code> хранится только локально на этом компьютере и исключена из GitHub. Для проверки используйте вымышленные учётные записи.' +
+      '      <strong>Защита данных:</strong> база данных хранится только на сервере, пароли защищены солёным хэшем <code>scrypt</code>, а сессии работают через <code>HttpOnly</code>-cookie.' +
       '    </div>' +
+      setupNotice +
       '    <div class="cab-tabs-bar">' +
       '      <button type="button" class="cab-tab-btn' + (state.authMode === 'login' ? ' is-active' : '') + '" data-srv-action="auth-mode" data-mode="login">Вход</button>' +
       '      <button type="button" class="cab-tab-btn' + (state.authMode === 'register' ? ' is-active' : '') + '" data-srv-action="auth-mode" data-mode="register">Регистрация студента</button>' +
@@ -761,35 +756,52 @@
   function renderProfileTab() {
     var u = state.user;
     var f = state.profileForm;
+    var pf = state.passwordForm;
     return (
-      '<form class="panel cab-form-card" data-srv-form="profile-save">' +
-      '  <div class="cab-form-title">Данные профиля</div>' +
-      '  <div class="cab-srv-meta-row">' +
-      '    <span>Email: <strong>' + esc(u.email) + '</strong></span>' +
-      '    <span>Роль в системе: <strong>' + esc(ROLE_LABELS[u.role] || u.role) + '</strong> (изменяется администратором)</span>' +
-      '  </div>' +
-      '  <div class="cab-form-row">' +
-      '    <div class="cab-field">' +
-      '      <label for="srv-prof-name">ФИО *</label>' +
-      '      <input id="srv-prof-name" type="text" required data-srv-bind="profileForm.full_name" value="' + esc(f.full_name) + '">' +
+      '<div class="cab-srv-module">' +
+      '  <form class="panel cab-form-card" data-srv-form="profile-save">' +
+      '    <div class="cab-form-title">Данные профиля</div>' +
+      '    <div class="cab-srv-meta-row">' +
+      '      <span>Email: <strong>' + esc(u.email) + '</strong></span>' +
+      '      <span>Роль в системе: <strong>' + esc(ROLE_LABELS[u.role] || u.role) + '</strong> (изменяется администратором)</span>' +
       '    </div>' +
-      '    <div class="cab-field">' +
-      '      <label for="srv-prof-group">Учебная группа (для расписания)</label>' +
-      '      <input id="srv-prof-group" type="text" data-srv-bind="profileForm.study_group" value="' + esc(f.study_group) + '">' +
+      '    <div class="cab-form-row">' +
+      '      <div class="cab-field">' +
+      '        <label for="srv-prof-name">ФИО *</label>' +
+      '        <input id="srv-prof-name" type="text" required data-srv-bind="profileForm.full_name" value="' + esc(f.full_name) + '">' +
+      '      </div>' +
+      '      <div class="cab-field">' +
+      '        <label for="srv-prof-group">Учебная группа (для расписания)</label>' +
+      '        <input id="srv-prof-group" type="text" data-srv-bind="profileForm.study_group" value="' + esc(f.study_group) + '">' +
+      '      </div>' +
       '    </div>' +
-      '  </div>' +
-      '  <div class="cab-form-row">' +
-      '    <div class="cab-field">' +
-      '      <label for="srv-prof-dept">Кафедра / подразделение</label>' +
-      '      <input id="srv-prof-dept" type="text" data-srv-bind="profileForm.department" value="' + esc(f.department) + '">' +
+      '    <div class="cab-form-row">' +
+      '      <div class="cab-field">' +
+      '        <label for="srv-prof-dept">Кафедра / подразделение</label>' +
+      '        <input id="srv-prof-dept" type="text" data-srv-bind="profileForm.department" value="' + esc(f.department) + '">' +
+      '      </div>' +
+      '      <div class="cab-field">' +
+      '        <label for="srv-prof-phone">Контактный телефон</label>' +
+      '        <input id="srv-prof-phone" type="text" data-srv-bind="profileForm.phone" value="' + esc(f.phone) + '">' +
+      '      </div>' +
       '    </div>' +
-      '    <div class="cab-field">' +
-      '      <label for="srv-prof-phone">Контактный телефон</label>' +
-      '      <input id="srv-prof-phone" type="text" data-srv-bind="profileForm.phone" value="' + esc(f.phone) + '">' +
+      '    <div class="cab-srv-actions-row"><button type="submit" class="btn btn-primary"' + (f.saving ? ' disabled' : '') + '>' + (f.saving ? 'Сохранение...' : 'Сохранить профиль') + '</button></div>' +
+      '  </form>' +
+      '  <form class="panel cab-form-card" data-srv-form="password-change">' +
+      '    <div class="cab-form-title">Смена пароля</div>' +
+      '    <div class="cab-form-row">' +
+      '      <div class="cab-field">' +
+      '        <label for="srv-pw-cur">Текущий пароль *</label>' +
+      '        <input id="srv-pw-cur" type="password" required autocomplete="current-password" data-srv-bind="passwordForm.current_password" value="' + esc(pf.current_password) + '">' +
+      '      </div>' +
+      '      <div class="cab-field">' +
+      '        <label for="srv-pw-new">Новый пароль (от 6 символов) *</label>' +
+      '        <input id="srv-pw-new" type="password" required minlength="6" autocomplete="new-password" data-srv-bind="passwordForm.new_password" value="' + esc(pf.new_password) + '">' +
+      '      </div>' +
       '    </div>' +
-      '  </div>' +
-      '  <div class="cab-srv-actions-row"><button type="submit" class="btn btn-primary"' + (f.saving ? ' disabled' : '') + '>' + (f.saving ? 'Сохранение...' : 'Сохранить профиль') + '</button></div>' +
-      '</form>'
+      '    <div class="cab-srv-actions-row"><button type="submit" class="btn btn-outline"' + (pf.saving ? ' disabled' : '') + '>' + (pf.saving ? 'Обновление...' : 'Изменить пароль') + '</button></div>' +
+      '  </form>' +
+      '</div>'
     );
   }
 
@@ -829,6 +841,8 @@
     var tableRows = a.users.map(function (u) {
       var curRole = a.draftRoles[u.id] || u.role;
       var curActive = (u.id in a.draftActive) ? a.draftActive[u.id] : Boolean(u.is_active);
+      var curPass = a.draftPasswords[u.id] || '';
+      var isSelf = state.user && u.id === state.user.id;
       var roleOpts = ['student', 'teacher', 'mosg', 'admin'].map(function (r) {
         return '<option value="' + r + '"' + (curRole === r ? ' selected' : '') + '>' + esc(ROLE_LABELS[r]) + '</option>';
       }).join('');
@@ -838,7 +852,10 @@
         '  <td data-label="Группа / отдел">' + esc(u.study_group || u.department || '—') + '</td>' +
         '  <td data-label="Роль"><select class="cab-inline-select" data-srv-adm-role="' + u.id + '">' + roleOpts + '</select></td>' +
         '  <td data-label="Активен"><label class="cab-srv-chk"><input type="checkbox" data-srv-adm-active="' + u.id + '"' + (curActive ? ' checked' : '') + '> <span>' + (curActive ? 'Да' : 'Отключён') + '</span></label></td>' +
-        '  <td data-label="Действие"><button type="button" class="btn btn-primary btn-sm" data-srv-action="adm-save" data-id="' + u.id + '">Применить</button></td>' +
+        '  <td data-label="Сброс пароля"><input type="password" class="cab-inline-select" data-srv-adm-pass="' + u.id + '" value="' + esc(curPass) + '" placeholder="Новый пароль (опц.)"></td>' +
+        '  <td data-label="Действие"><div class="cab-srv-actions-row"><button type="button" class="btn btn-primary btn-sm" data-srv-action="adm-save" data-id="' + u.id + '">Применить</button>' +
+        (!isSelf ? '<button type="button" class="btn btn-outline btn-sm" data-srv-action="adm-delete" data-id="' + u.id + '">Удалить</button>' : '') +
+        '</div></td>' +
         '</tr>'
       );
     }).join('');
@@ -852,8 +869,8 @@
       '  <div class="cab-tabs-bar">' + roleFilterBtns + '</div>' +
       '  <div class="panel cab-table-wrap">' +
       '    <table class="cab-table">' +
-      '      <thead><tr><th>Пользователь</th><th>Группа / отдел</th><th>Роль</th><th>Статус</th><th></th></tr></thead>' +
-      '      <tbody>' + (tableRows || '<tr><td colspan="5">Пользователей не найдено.</td></tr>') + '</tbody>' +
+      '      <thead><tr><th>Пользователь</th><th>Группа / отдел</th><th>Роль</th><th>Статус</th><th>Сброс пароля</th><th></th></tr></thead>' +
+      '      <tbody>' + (tableRows || '<tr><td colspan="6">Пользователей не найдено.</td></tr>') + '</tbody>' +
       '    </table>' +
       '  </div>' +
       '</div>'
@@ -946,6 +963,11 @@
     var certCommentId = target.getAttribute('data-srv-cert-comment');
     if (certCommentId) {
       state.certificates.draftComments[certCommentId] = target.value;
+      return true;
+    }
+    var admPassId = target.getAttribute('data-srv-adm-pass');
+    if (admPassId) {
+      state.admin.draftPasswords[admPassId] = target.value;
       return true;
     }
     return false;
@@ -1119,6 +1141,27 @@
       return true;
     }
 
+    if (kind === 'password-change') {
+      state.passwordForm.saving = true;
+      api.render();
+      apiRequest('POST', '/api/auth/password', {
+        current_password: state.passwordForm.current_password,
+        new_password: state.passwordForm.new_password
+      }, function (err) {
+        state.passwordForm.saving = false;
+        if (err) {
+          api.toast(err);
+          api.render();
+          return;
+        }
+        state.passwordForm.current_password = '';
+        state.passwordForm.new_password = '';
+        api.toast('Пароль успешно изменён');
+        api.render();
+      });
+      return true;
+    }
+
     if (kind === 'adm-create') {
       apiRequest('POST', '/api/admin/users', state.admin.newUser, function (err) {
         if (err) {
@@ -1147,18 +1190,6 @@
       state.authMode = el.getAttribute('data-mode') || 'login';
       state.authError = '';
       api.render();
-      return true;
-    }
-
-    if (action === 'fill-demo') {
-      var idx = Number(el.getAttribute('data-idx'));
-      var acc = DEMO_ACCOUNTS[idx];
-      if (acc) {
-        state.loginForm.email = acc.email;
-        state.loginForm.password = acc.pass;
-        state.authError = '';
-        api.render();
-      }
       return true;
     }
 
@@ -1286,15 +1317,33 @@
 
     if (action === 'adm-save') {
       var uid = el.getAttribute('data-id');
-      apiRequest('PATCH', '/api/admin/users/' + uid, {
+      var payload = {
         role: state.admin.draftRoles[uid],
         is_active: Boolean(state.admin.draftActive[uid])
-      }, function (err) {
+      };
+      if (state.admin.draftPasswords[uid]) {
+        payload.new_password = state.admin.draftPasswords[uid];
+      }
+      apiRequest('PATCH', '/api/admin/users/' + uid, payload, function (err) {
         if (err) {
           api.toast(err);
           return;
         }
-        api.toast('Роль и статус обновлены');
+        state.admin.draftPasswords[uid] = '';
+        api.toast('Данные пользователя обновлены');
+        loadAdminUsers();
+      });
+      return true;
+    }
+
+    if (action === 'adm-delete') {
+      var delUid = el.getAttribute('data-id');
+      apiRequest('DELETE', '/api/admin/users/' + delUid, {}, function (err) {
+        if (err) {
+          api.toast(err);
+          return;
+        }
+        api.toast('Пользователь удалён');
         loadAdminUsers();
       });
       return true;

@@ -121,6 +121,14 @@ class CabinetRequestHandler(BaseHTTPRequestHandler):
         if content_len < 0:
             raise ValueError('Некорректный заголовок Content-Length.')
         if content_len > MAX_BODY_BYTES:
+            # Drain a bounded chunk so Windows TCP clients reliably read HTTP 413 instead of RST
+            remaining = min(content_len, 1024 * 1024)
+            while remaining > 0:
+                chunk = self.rfile.read(min(remaining, 65536))
+                if not chunk:
+                    break
+                remaining -= len(chunk)
+            self.close_connection = True
             raise OverflowError('Размер тела запроса превышает 256 КБ.')
         if content_len == 0:
             return {}
@@ -312,7 +320,11 @@ class CabinetRequestHandler(BaseHTTPRequestHandler):
                 user = self._current_user()
                 self._send_json(
                     HTTPStatus.OK,
-                    {'authenticated': bool(user), 'user': user},
+                    {
+                        'authenticated': bool(user),
+                        'user': user,
+                        'has_admin': db.has_active_admin(),
+                    },
                 )
                 return
 
@@ -379,6 +391,21 @@ class CabinetRequestHandler(BaseHTTPRequestHandler):
                 self._send_json(HTTPStatus.OK, {'user': updated})
                 return
 
+            if path == '/api/auth/password' and method == 'POST':
+                user = self._require_auth()
+                if not user:
+                    return
+                ok, err = db.change_own_password(
+                    user['id'],
+                    body.get('current_password', ''),
+                    body.get('new_password', ''),
+                )
+                if not ok:
+                    self._send_error_json(HTTPStatus.UNAUTHORIZED, err or 'Неверный текущий пароль.')
+                    return
+                self._send_json(HTTPStatus.OK, {'ok': True})
+                return
+
             # --- Admin users ---
 
             if path == '/api/admin/users' and method == 'GET':
@@ -421,6 +448,22 @@ class CabinetRequestHandler(BaseHTTPRequestHandler):
                     return
                 updated = db.admin_update_user(target_id, body)
                 self._send_json(HTTPStatus.OK, {'user': updated})
+                return
+
+            if path.startswith('/api/admin/users/') and method == 'DELETE':
+                user = self._require_auth()
+                if not user:
+                    return
+                if user['role'] != 'admin':
+                    self._send_error_json(HTTPStatus.FORBIDDEN, 'Доступ разрешён только администратору.')
+                    return
+                try:
+                    target_id = int(path.rsplit('/', 1)[-1])
+                except ValueError:
+                    self._send_error_json(HTTPStatus.BAD_REQUEST, 'Некорректный ID пользователя.')
+                    return
+                db.admin_delete_user(target_id, user['id'])
+                self._send_json(HTTPStatus.OK, {'ok': True})
                 return
 
             # --- Module 1: Schedule sync & import ---

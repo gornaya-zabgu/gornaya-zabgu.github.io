@@ -179,171 +179,20 @@ class CabinetDB:
 
     def _seed_if_empty(self):
         with self.connect() as conn:
-            count = conn.execute('SELECT COUNT(*) AS cnt FROM users').fetchone()['cnt']
-            if count > 0:
+            sched_count = conn.execute('SELECT COUNT(*) AS cnt FROM schedule_cache').fetchone()['cnt']
+            if sched_count > 0:
                 return
             now = utc_now_iso()
-            seed_users = [
-                (
-                    'student@test.local',
-                    hash_password('TestStudent2026!'),
-                    'student',
-                    'Алексей Горный (тест)',
-                    'ОГР-23-1',
-                    'Кафедра открытых горных работ',
-                    'Студент 3 курса',
-                    '+7 (900) 000-01-01',
-                ),
-                (
-                    'dean@test.local',
-                    hash_password('TestDean2026!'),
-                    'teacher',
-                    'Елена Смирнова (тест)',
-                    '',
-                    'Деканат Горной академии (каб. 09-413)',
-                    'Сотрудник деканата / преподаватель',
-                    '+7 (900) 000-02-02',
-                ),
-                (
-                    'mosg@test.local',
-                    hash_password('TestMosg2026!'),
-                    'mosg',
-                    'Дмитрий Рудников (тест)',
-                    'ГТИ-23',
-                    'Молодёжное объединение студентов-горняков',
-                    'Активист / куратор ПГАС',
-                    '+7 (900) 000-03-03',
-                ),
-                (
-                    'admin@test.local',
-                    hash_password('TestAdmin2026!'),
-                    'admin',
-                    'Иван Администратор (тест)',
-                    '',
-                    'Горная академия ЗабГУ',
-                    'Администратор портала',
-                    '+7 (900) 000-04-04',
-                ),
-            ]
-            for row in seed_users:
-                conn.execute(
-                    """
-                    INSERT INTO users (
-                        email, password_hash, role, full_name, study_group,
-                        department, position_title, phone, is_active, created_at, updated_at
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?)
-                    """,
-                    (*row, now, now),
-                )
-
-            student_id = conn.execute(
-                "SELECT id FROM users WHERE email = 'student@test.local'"
-            ).fetchone()['id']
-            dean_id = conn.execute(
-                "SELECT id FROM users WHERE email = 'dean@test.local'"
-            ).fetchone()['id']
-            mosg_id = conn.execute(
-                "SELECT id FROM users WHERE email = 'mosg@test.local'"
-            ).fetchone()['id']
-
-            conn.executemany(
-                """
-                INSERT INTO achievements (
-                    user_id, title, category, event_date, level, points,
-                    description, document_ref, verified, verified_by, verified_at, created_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                """,
-                [
-                    (
-                        student_id,
-                        'Отличная успеваемость по результатам весенней сессии',
-                        'study',
-                        '2026-06-25',
-                        'Университетский',
-                        15,
-                        'Средний балл 4.9 без академических задолженностей.',
-                        'Ведомость зачётки (тестовые данные)',
-                        1,
-                        dean_id,
-                        now,
-                        now,
-                    ),
-                    (
-                        student_id,
-                        'Призёр конференции «Кулагинские чтения» — секция геотехнологии',
-                        'science',
-                        '2026-11-18',
-                        'Всероссийский',
-                        20,
-                        'Доклад по оптимизации отвалообразования на угольных разрезах Забайкалья.',
-                        'Диплом II степени (тестовый номер №042)',
-                        1,
-                        mosg_id,
-                        now,
-                        now,
-                    ),
-                    (
-                        student_id,
-                        'Волонтёр профориентационной площадки «Ночь в университете»',
-                        'social',
-                        '2026-10-14',
-                        'Академический',
-                        8,
-                        'Сопровождение школьников на стенде минералогии (корпус 09).',
-                        'Благодарность МОСГ (на проверке)',
-                        0,
-                        None,
-                        '',
-                        now,
-                    ),
-                ],
-            )
-
-            conn.executemany(
-                """
-                INSERT INTO certificate_requests (
-                    user_id, cert_type, copies, delivery_method, purpose,
-                    status, dean_comment, processed_by, created_at, updated_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                """,
-                [
-                    (
-                        student_id,
-                        'Справка об обучении (стандартная)',
-                        1,
-                        'Кабинет 09-413',
-                        'По месту требования (социальная защита)',
-                        'ready',
-                        'Справка подписана, заберите в каб. 09-413 в приёмные часы (09:00–17:00).',
-                        dean_id,
-                        now,
-                        now,
-                    ),
-                    (
-                        student_id,
-                        'Выписка из зачётной ведомости',
-                        1,
-                        'Скан PDF + оригинал в 09-413',
-                        'Подача документов на повышенную стипендию (ПГАС)',
-                        'in_progress',
-                        'Проверяем оценки за прошедший семестр.',
-                        dean_id,
-                        now,
-                        now,
-                    ),
-                ],
-            )
-
             sample_schedule = [
-                ('ОГР-23-1', 0, 'Понедельник', '08:30–10:05', 'Технология открытой разработки месторождений', 'Лекция', '09-401', 'Доц. Петров А.В. (тест)', 'Вся группа', 'Каждая неделя'),
-                ('ОГР-23-1', 0, 'Понедельник', '10:15–11:50', 'Процессы открытых горных работ', 'Практика', '09-302', 'Доц. Петров А.В. (тест)', 'Вся группа', 'Каждая неделя'),
-                ('ОГР-23-1', 1, 'Вторник', '08:30–10:05', 'Геомеханика и устойчивость бортов карьеров', 'Лекция', '09-415', 'Проф. Николаев С.И. (тест)', 'Вся группа', 'Каждая неделя'),
-                ('ОГР-23-1', 2, 'Среда', '12:15–13:50', 'Буровзрывные работы на карьерах', 'Лабораторная', '09-208', 'Ст. преп. Волков К.Д. (тест)', 'Подгруппа 1', 'Чётная неделя'),
-                ('ОГР-23-1', 3, 'Четверг', '10:15–11:50', 'Проектирование горных предприятий', 'Практика', '09-305', 'Доц. Смирнова Е.Н. (тест)', 'Вся группа', 'Каждая неделя'),
-                ('ОГР-23-1', 4, 'Пятница', '08:30–10:05', 'Экономика и безопасность горного производства', 'Лекция', '09-401', 'Доц. Морозова О.Л. (тест)', 'Вся группа', 'Каждая неделя'),
-                ('ГТИ-23', 0, 'Понедельник', '10:15–11:50', 'Прикладная информатика в горном деле', 'Лабораторная', '09-310', 'Доц. Орлов И.М. (тест)', 'Вся группа', 'Каждая неделя'),
-                ('ГТИ-23', 2, 'Среда', '08:30–10:05', 'Геоинформационные системы маркшейдерии', 'Лекция', '09-404', 'Доц. Орлов И.М. (тест)', 'Вся группа', 'Каждая неделя'),
-                ('ГТИ-23', 4, 'Пятница', '12:15–13:50', 'Численное моделирование массивов пород', 'Практика', '09-310', 'Ст. преп. Громов П.С. (тест)', 'Вся группа', 'Каждая неделя'),
+                ('ОГР-23-1', 0, 'Понедельник', '08:30–10:05', 'Технология открытой разработки месторождений', 'Лекция', '09-401', 'Кафедра ОГР', 'Вся группа', 'Каждая неделя'),
+                ('ОГР-23-1', 0, 'Понедельник', '10:15–11:50', 'Процессы открытых горных работ', 'Практика', '09-302', 'Кафедра ОГР', 'Вся группа', 'Каждая неделя'),
+                ('ОГР-23-1', 1, 'Вторник', '08:30–10:05', 'Геомеханика и устойчивость бортов карьеров', 'Лекция', '09-415', 'Кафедра ПРМПИ', 'Вся группа', 'Каждая неделя'),
+                ('ОГР-23-1', 2, 'Среда', '12:15–13:50', 'Буровзрывные работы на карьерах', 'Лабораторная', '09-208', 'Кафедра ОГР', 'Подгруппа 1', 'Чётная неделя'),
+                ('ОГР-23-1', 3, 'Четверг', '10:15–11:50', 'Проектирование горных предприятий', 'Практика', '09-305', 'Кафедра ОГР', 'Вся группа', 'Каждая неделя'),
+                ('ОГР-23-1', 4, 'Пятница', '08:30–10:05', 'Экономика и безопасность горного производства', 'Лекция', '09-401', 'Кафедра БЖД', 'Вся группа', 'Каждая неделя'),
+                ('ГТИ-23', 0, 'Понедельник', '10:15–11:50', 'Прикладная информатика в горном деле', 'Лабораторная', '09-310', 'Кафедра ГТИ', 'Вся группа', 'Каждая неделя'),
+                ('ГТИ-23', 2, 'Среда', '08:30–10:05', 'Геоинформационные системы маркшейдерии', 'Лекция', '09-404', 'Кафедра маркшейдерии', 'Вся группа', 'Каждая неделя'),
+                ('ГТИ-23', 4, 'Пятница', '12:15–13:50', 'Численное моделирование массивов пород', 'Практика', '09-310', 'Кафедра ГТИ', 'Вся группа', 'Каждая неделя'),
             ]
             conn.executemany(
                 """
@@ -356,12 +205,12 @@ class CabinetDB:
             )
             conn.executemany(
                 """
-                INSERT INTO schedule_sync_meta (group_name, source, source_url, status, message, last_synced_at)
+                INSERT OR IGNORE INTO schedule_sync_meta (group_name, source, source_url, status, message, last_synced_at)
                 VALUES (?, 'seed', 'https://zabgu.ru/schedule', 'cached_demo', ?, ?)
                 """,
                 [
-                    ('ОГР-23-1', 'Загружен демонстрационный кэш группы ОГР-23-1. Нажмите «Синхронизировать с ЗабГУ» для обновления.', now),
-                    ('ГТИ-23', 'Загружен демонстрационный кэш группы ГТИ-23. Нажмите «Синхронизировать с ЗабГУ» для обновления.', now),
+                    ('ОГР-23-1', 'Загружен стартовый кэш группы ОГР-23-1. Нажмите «Синхронизировать с zabgu.ru» или используйте импорт деканата.', now),
+                    ('ГТИ-23', 'Загружен стартовый кэш группы ГТИ-23. Нажмите «Синхронизировать с zabgu.ru» или используйте импорт деканата.', now),
                 ],
             )
 
@@ -378,6 +227,79 @@ class CabinetDB:
         with self.connect() as conn:
             row = conn.execute('SELECT sqlite_version() AS ver').fetchone()
             return row['ver'] if row else 'unknown'
+
+    def has_active_admin(self):
+        with self.connect() as conn:
+            row = conn.execute(
+                "SELECT COUNT(*) AS cnt FROM users WHERE role = 'admin' AND is_active = 1"
+            ).fetchone()
+            return bool(row and row['cnt'] > 0)
+
+    def list_legacy_demo_emails(self):
+        with self.connect() as conn:
+            rows = conn.execute(
+                "SELECT email FROM users WHERE lower(email) LIKE '%@test.local' ORDER BY id ASC"
+            ).fetchall()
+            return [r['email'] for r in rows]
+
+    def upsert_admin_account(
+        self,
+        email,
+        password,
+        full_name,
+        department='Горная академия ЗабГУ',
+        purge_demo_accounts=False,
+    ):
+        """Create or update the single secret administrator account in local SQLite."""
+        normalized = (email or '').strip().lower()
+        name = (full_name or '').strip()[:120]
+        if '@' not in normalized or '.' not in normalized.split('@')[-1]:
+            raise ValueError('Укажите корректный email администратора.')
+        if len(name) < 3:
+            raise ValueError('Укажите ФИО администратора (минимум 3 символа).')
+        if not isinstance(password, str) or len(password) < 8:
+            raise ValueError('Пароль администратора должен содержать не менее 8 символов.')
+        pw_hash = hash_password(password)
+        now = utc_now_iso()
+        dept = (department or 'Горная академия ЗабГУ').strip()[:120]
+        purged = 0
+        with self.connect() as conn:
+            if purge_demo_accounts:
+                cur_del = conn.execute(
+                    "DELETE FROM users WHERE lower(email) LIKE '%@test.local' AND lower(email) != ?",
+                    (normalized,),
+                )
+                purged = cur_del.rowcount or 0
+            existing = conn.execute(
+                'SELECT id FROM users WHERE lower(email) = ?',
+                (normalized,),
+            ).fetchone()
+            if existing:
+                uid = existing['id']
+                conn.execute(
+                    """
+                    UPDATE users
+                    SET password_hash = ?, role = 'admin', full_name = ?,
+                        department = ?, position_title = 'Администратор портала',
+                        is_active = 1, updated_at = ?
+                    WHERE id = ?
+                    """,
+                    (pw_hash, name, dept, now, uid),
+                )
+                conn.execute('DELETE FROM sessions WHERE user_id = ?', (uid,))
+            else:
+                cur = conn.execute(
+                    """
+                    INSERT INTO users (
+                        email, password_hash, role, full_name, study_group,
+                        department, position_title, phone, is_active, created_at, updated_at
+                    ) VALUES (?, ?, 'admin', ?, '', ?, 'Администратор портала', '', 1, ?, ?)
+                    """,
+                    (normalized, pw_hash, name, dept, now, now),
+                )
+                uid = cur.lastrowid
+            row = conn.execute('SELECT * FROM users WHERE id = ?', (uid,)).fetchone()
+            return self.sanitize_user(row), purged
 
     def authenticate_user(self, email, password):
         normalized = (email or '').strip().lower()
@@ -514,6 +436,23 @@ class CabinetDB:
             updated = conn.execute('SELECT * FROM users WHERE id = ?', (user_id,)).fetchone()
             return self.sanitize_user(updated)
 
+    def change_own_password(self, user_id, current_password, new_password):
+        if not current_password:
+            return False, 'Введите текущий пароль.'
+        if not isinstance(new_password, str) or len(new_password) < 6:
+            raise ValueError('Новый пароль должен содержать не менее 6 символов.')
+        new_hash = hash_password(new_password)
+        now = utc_now_iso()
+        with self.connect() as conn:
+            row = conn.execute('SELECT * FROM users WHERE id = ?', (user_id,)).fetchone()
+            if not row or not verify_password(current_password, row['password_hash']):
+                return False, 'Текущий пароль указан неверно.'
+            conn.execute(
+                'UPDATE users SET password_hash = ?, updated_at = ? WHERE id = ?',
+                (new_hash, now, user_id),
+            )
+            return True, None
+
     # --- Admin user & role management ---
 
     def list_users(self, role_filter=''):
@@ -593,12 +532,20 @@ class CabinetDB:
             if len(new_name) < 3:
                 raise ValueError('ФИО должно содержать минимум 3 символа.')
 
+            new_pw_raw = data.get('new_password')
+            new_pw_hash = current['password_hash']
+            pw_changed = False
+            if isinstance(new_pw_raw, str) and new_pw_raw != '':
+                new_pw_hash = hash_password(new_pw_raw)
+                pw_changed = True
+
             now = utc_now_iso()
             conn.execute(
                 """
                 UPDATE users
                 SET role = ?, is_active = ?, full_name = ?, study_group = ?,
-                    department = ?, position_title = ?, phone = ?, updated_at = ?
+                    department = ?, position_title = ?, phone = ?,
+                    password_hash = ?, updated_at = ?
                 WHERE id = ?
                 """,
                 (
@@ -609,14 +556,31 @@ class CabinetDB:
                     (data.get('department') if 'department' in data else current['department']).strip()[:120],
                     (data.get('position_title') if 'position_title' in data else current['position_title']).strip()[:120],
                     (data.get('phone') if 'phone' in data else current['phone']).strip()[:40],
+                    new_pw_hash,
                     now,
                     target_user_id,
                 ),
             )
-            if new_active == 0:
+            if new_active == 0 or pw_changed:
                 conn.execute('DELETE FROM sessions WHERE user_id = ?', (target_user_id,))
             updated = conn.execute('SELECT * FROM users WHERE id = ?', (target_user_id,)).fetchone()
             return self.sanitize_user(updated)
+
+    def admin_delete_user(self, target_user_id, actor_id):
+        with self.connect() as conn:
+            current = conn.execute('SELECT * FROM users WHERE id = ?', (target_user_id,)).fetchone()
+            if not current:
+                raise LookupError('Пользователь не найден.')
+            if target_user_id == actor_id:
+                raise ValueError('Нельзя удалить собственную учётную запись администратора.')
+            if current['role'] == 'admin' and current['is_active'] == 1:
+                active_admins = conn.execute(
+                    "SELECT COUNT(*) AS cnt FROM users WHERE role = 'admin' AND is_active = 1"
+                ).fetchone()['cnt']
+                if active_admins <= 1:
+                    raise ValueError('Нельзя удалить единственного активного администратора.')
+            conn.execute('DELETE FROM users WHERE id = ?', (target_user_id,))
+            return True
 
     # --- Module 1: Schedule cache & sync metadata ---
 
