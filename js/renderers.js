@@ -1207,65 +1207,32 @@
     }).join('');
 
     var freshGallery = getMosgGallery();
-    var hubTab = state.slHubTab === 'chronicle' ? 'chronicle' : 'gallery';
-    var hubBodyHtml = '';
+    var galUpdatedHtml = (window.GA_NEWS_FEED && window.GA_NEWS_FEED.updatedLabel)
+      ? '<p class="news-sync-note">Актуально на ' + esc(window.GA_NEWS_FEED.updatedLabel) + '</p>'
+      : '';
 
-    if (hubTab === 'chronicle') {
-      var visibleEvents = state.showAllEvents ? M.eventsChronicle : M.eventsChronicle.slice(0, 6);
-      var eventsHtml = visibleEvents.map(function (ev) {
-        return (
-          '<article class="sl-chronicle-card">' +
-            '<div class="sl-chronicle-top">' +
-              '<span class="tag tag--brand">' + esc(ev.tag) + '</span>' +
-              '<span class="mono sl-chronicle-date">' + esc(ev.date) + '</span>' +
+    var galCardsHtml = freshGallery.map(function (g) {
+      return (
+        '<button type="button" class="sl-gal-item" data-open-lightbox="gallery" data-lightbox-id="' + esc(g.id) + '" aria-label="Открыть фото: ' + esc(g.title) + '">' +
+          '<div class="sl-gal-thumb">' +
+            renderImg(g, '', false) +
+            '<span class="sl-zoom-pill" aria-hidden="true">⤢</span>' +
+          '</div>' +
+          '<div class="sl-gal-caption">' +
+            '<div class="sl-gal-meta">' +
+              '<span class="tag tag--brand">' + esc(g.category) + '</span>' +
+              '<span class="mono sl-gal-date">' + esc(g.date) + '</span>' +
             '</div>' +
-            '<h3 class="sl-chronicle-title">' + esc(ev.title) + '</h3>' +
-            '<p class="sl-chronicle-text">' + esc(ev.text) + '</p>' +
-          '</article>'
-        );
-      }).join('');
+            '<div class="sl-gal-title">' + esc(g.title) + '</div>' +
+          '</div>' +
+        '</button>'
+      );
+    }).join('');
 
-      var eventsToggleHtml = M.eventsChronicle.length > 6
-        ? '<div class="section-toggle-wrap"><button type="button" class="btn btn--secondary btn--sm" data-toggle-events>' +
-            (state.showAllEvents ? 'Свернуть хронику' : 'Показать всю хронику (' + M.eventsChronicle.length + ')') +
-          '</button></div>'
-        : '';
-
-      hubBodyHtml =
-        '<div class="sl-hub-body">' +
-          '<div class="sl-chronicle-grid">' + eventsHtml + '</div>' +
-          eventsToggleHtml +
-        '</div>';
-    } else {
-      var galCardsHtml = freshGallery.map(function (g) {
-        return (
-          '<button type="button" class="sl-gal-item" data-open-lightbox="gallery" data-lightbox-id="' + esc(g.id) + '" aria-label="Открыть фото: ' + esc(g.title) + '">' +
-            '<div class="sl-gal-thumb">' +
-              renderImg(g, '', false) +
-              '<span class="sl-zoom-pill" aria-hidden="true">⤢</span>' +
-            '</div>' +
-            '<div class="sl-gal-caption">' +
-              '<div class="sl-gal-meta">' +
-                '<span class="tag tag--brand">' + esc(g.category) + '</span>' +
-                '<span class="mono sl-gal-date">' + esc(g.date) + '</span>' +
-              '</div>' +
-              '<div class="sl-gal-title">' + esc(g.title) + '</div>' +
-            '</div>' +
-          '</button>'
-        );
-      }).join('');
-
-      var galMoreHtml =
-        '<div class="section-toggle-wrap">' +
-          '<a href="https://vk.com/albums-106344971" target="_blank" rel="noopener noreferrer" class="btn btn--secondary btn--sm">Все альбомы ВК ↗</a>' +
-        '</div>';
-
-      hubBodyHtml =
-        '<div class="sl-hub-body">' +
-          '<div class="sl-gallery-grid">' + galCardsHtml + '</div>' +
-          galMoreHtml +
-        '</div>';
-    }
+    var hubBodyHtml =
+      '<div class="sl-hub-body">' +
+        '<div class="sl-gallery-grid">' + galCardsHtml + '</div>' +
+      '</div>';
 
     var ecoHtml = M.ecosystemLinks.map(function (link) {
       return (
@@ -1361,13 +1328,11 @@
           '<div class="sl-hub-card">' +
             '<div class="sl-hub-head">' +
               '<div>' +
-                '<span class="eyebrow">Жизнь в кадрах и датах</span>' +
-                '<h2 class="section-title" style="margin-top:8px;">Свежие кадры и хроника МОСГ</h2>' +
+                '<span class="eyebrow">Жизнь в кадрах</span>' +
+                '<h2 class="section-title" style="margin-top:8px;">Свежие фото МОСГ</h2>' +
+                galUpdatedHtml +
               '</div>' +
-              '<div class="sl-hub-tabs" role="tablist" aria-label="Переключатель архива и хроники">' +
-                '<button type="button" role="tab" aria-selected="' + (hubTab === 'gallery' ? 'true' : 'false') + '" class="sl-hub-tab' + (hubTab === 'gallery' ? ' is-active' : '') + '" data-sl-hub-tab="gallery">Свежие фото (' + freshGallery.length + ')</button>' +
-                '<button type="button" role="tab" aria-selected="' + (hubTab === 'chronicle' ? 'true' : 'false') + '" class="sl-hub-tab' + (hubTab === 'chronicle' ? ' is-active' : '') + '" data-sl-hub-tab="chronicle">Хроника (' + M.eventsChronicle.length + ')</button>' +
-              '</div>' +
+              '<a href="https://vk.com/albums-106344971" target="_blank" rel="noopener noreferrer" class="btn btn--secondary btn--sm">Все альбомы ВК ↗</a>' +
             '</div>' +
             hubBodyHtml +
           '</div>' +
