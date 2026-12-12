@@ -5892,9 +5892,12 @@ div[id="about-tracks"] {
     overflow-x: auto;
     gap: 8px;
     padding-bottom: 4px;
+    padding-right: 28px;
     scroll-snap-type: x proximity;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(to right, #000 0%, #000 calc(100% - 26px), transparent 100%);
+    mask-image: linear-gradient(to right, #000 0%, #000 calc(100% - 26px), transparent 100%);
   }
   .campus-route-list::-webkit-scrollbar {
     display: none;
@@ -5905,14 +5908,10 @@ div[id="about-tracks"] {
     scroll-snap-align: start;
   }
   .page-anchor-row {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    padding-bottom: 4px;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-  }
-  .page-anchor-row::-webkit-scrollbar {
-    display: none;
+    flex-wrap: wrap;
+    overflow-x: visible;
+    gap: 8px;
+    padding-bottom: 0;
   }
   .page-anchor-chip {
     flex-shrink: 0;
@@ -5990,8 +5989,10 @@ div[id="about-tracks"] {
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
-    padding: 5px;
+    padding: 5px 28px 5px 5px;
     gap: 5px;
+    -webkit-mask-image: linear-gradient(to right, #000 0%, #000 calc(100% - 26px), transparent 100%);
+    mask-image: linear-gradient(to right, #000 0%, #000 calc(100% - 26px), transparent 100%);
   }
   .sl-dir-nav::-webkit-scrollbar {
     display: none;

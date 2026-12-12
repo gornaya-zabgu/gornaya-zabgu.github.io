@@ -281,7 +281,7 @@
           if (revealObserver) revealObserver.unobserve(entry.target);
         }
       });
-    }, { threshold: 0.06, rootMargin: '0px 0px -24px 0px' });
+    }, { threshold: 0.01, rootMargin: '180px 0px 100px 0px' });
 
     var immediateEls = [];
     var vh = window.innerHeight || document.documentElement.clientHeight || 900;
@@ -299,7 +299,7 @@
       el.classList.add('ga-reveal');
 
       var rect = el.getBoundingClientRect();
-      if (rect.top <= vh + 60) {
+      if (rect.top <= vh + 120) {
         immediateEls.push(el);
       } else {
         revealObserver.observe(el);
@@ -430,6 +430,20 @@
     }
   }
 
+  function scrollPageToTop() {
+    var docEl = document.documentElement;
+    var prevBehavior = docEl ? docEl.style.scrollBehavior : '';
+    if (docEl) docEl.style.scrollBehavior = 'auto';
+    try {
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    } catch (_e) {
+      window.scrollTo(0, 0);
+    }
+    if (docEl) docEl.scrollTop = 0;
+    if (document.body) document.body.scrollTop = 0;
+    if (docEl) docEl.style.scrollBehavior = prevBehavior;
+  }
+
   function transitionToRoute(route, opts) {
     opts = opts || {};
     state.route = route;
@@ -449,9 +463,15 @@
       if (root) {
         root.classList.remove('is-route-leaving', 'is-route-entering');
       }
+      if (opts.scrollTop !== false) {
+        scrollPageToTop();
+      }
       renderCurrentRoute();
       if (opts.scrollTop !== false) {
-        window.scrollTo(0, 0);
+        scrollPageToTop();
+        if (window.requestAnimationFrame) {
+          window.requestAnimationFrame(scrollPageToTop);
+        }
       }
       return;
     }
@@ -462,9 +482,15 @@
     routeTransitionTimer = setTimeout(function () {
       if (token !== routeTransitionToken) return;
       if (opts.scrollTop !== false) {
-        window.scrollTo({ top: 0, behavior: 'auto' });
+        scrollPageToTop();
       }
       renderCurrentRoute();
+      if (opts.scrollTop !== false) {
+        scrollPageToTop();
+        if (window.requestAnimationFrame) {
+          window.requestAnimationFrame(scrollPageToTop);
+        }
+      }
       root.classList.remove('is-route-leaving');
       void root.offsetWidth;
       root.classList.add('is-route-entering');
@@ -1304,6 +1330,9 @@
 
   /* Initialization */
   document.addEventListener('DOMContentLoaded', function () {
+    if ('scrollRestoration' in history) {
+      history.scrollRestoration = 'manual';
+    }
     var mobileToggle = document.getElementById('btn-mobile-menu');
     var mobileDrawer = document.getElementById('mobile-drawer');
     mobileToggle.addEventListener('click', function () {
