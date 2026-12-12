@@ -105,15 +105,15 @@ class SyncNewsTests(unittest.TestCase):
                         'type': 'photo',
                         'photo': {
                             'sizes': [
-                                {'width': 320, 'url': 'https://example.org/320.jpg'},
-                                {'width': 960, 'url': 'https://example.org/960.jpg'},
-                                {'width': 2560, 'url': 'https://example.org/2560.jpg'},
+                                {'width': 320, 'height': 240, 'url': 'https://example.org/320.jpg'},
+                                {'width': 960, 'height': 640, 'url': 'https://example.org/960.jpg'},
+                                {'width': 2560, 'height': 1707, 'url': 'https://example.org/2560.jpg'},
                             ]
                         },
                     },
                     {
                         'type': 'photo',
-                        'photo': {'sizes': [{'width': 800, 'url': 'https://example.org/second.jpg'}]},
+                        'photo': {'sizes': [{'width': 800, 'height': 600, 'url': 'https://example.org/second.jpg'}]},
                     },
                 ],
             },
@@ -123,9 +123,17 @@ class SyncNewsTests(unittest.TestCase):
                 'text': '',
                 'copy_history': [
                     {
-                        'text': 'Концерт Хора Горной академии на главной сцене',
-                        'attachments': [{'type': 'photo', 'photo': {'sizes': [{'width': 1024, 'url': 'https://example.org/choir.jpg'}]}}],
+                        'text': 'Репост одиночной афиши',
+                        'attachments': [{'type': 'photo', 'photo': {'sizes': [{'width': 1024, 'height': 680, 'url': 'https://example.org/repost.jpg'}]}}],
                     }
+                ],
+            },
+            {
+                'id': 5005,
+                'date': 1764000400,
+                'text': 'Концерт Хора Горной академии на главной сцене\nТворческий вечер студентов.',
+                'attachments': [
+                    {'type': 'photo', 'photo': {'sizes': [{'width': 1024, 'height': 680, 'url': 'https://example.org/choir.jpg'}]}}
                 ],
             },
         ]
@@ -135,10 +143,87 @@ class SyncNewsTests(unittest.TestCase):
         by_id = {x['id']: x for x in items}
         self.assertNotIn('gal-vk-5001', by_id)
         self.assertNotIn('gal-vk-5002', by_id)
+        self.assertNotIn('gal-vk-5004', by_id)
         self.assertEqual(by_id['gal-vk-5003']['src'], 'https://example.org/960.jpg')
         self.assertEqual(by_id['gal-vk-5003']['category'], 'Спорт')
-        self.assertEqual(by_id['gal-vk-5004']['src'], 'https://example.org/choir.jpg')
-        self.assertEqual(by_id['gal-vk-5004']['category'], 'Творчество и Хор')
+        self.assertEqual(by_id['gal-vk-5005']['src'], 'https://example.org/choir.jpg')
+        self.assertEqual(by_id['gal-vk-5005']['category'], 'Творчество и Хор')
+
+    def test_gallery_skips_posters_reposts_and_older_posts_when_full(self):
+        posts = [
+            {
+                'id': 3797,
+                'date': 1797100000,
+                'text': 'Турнир по волейболу среди курсов\nОтличная игра сборных.',
+                'attachments': [
+                    {'type': 'photo', 'photo': {'sizes': [{'width': 720, 'height': 960, 'url': 'https://example.org/vert.jpg'}]}},
+                    {'type': 'photo', 'photo': {'sizes': [{'width': 1080, 'height': 720, 'url': 'https://example.org/horiz.jpg'}]}},
+                ],
+            },
+            {
+                'id': 3796,
+                'date': 1797050000,
+                'text': 'Рабочая встреча инженеров в лаборатории ИМК\nСтуденты обсудили новые проекты.',
+                'attachments': [
+                    {'type': 'photo', 'photo': {'sizes': [{'width': 1200, 'height': 800, 'url': 'https://example.org/live.jpg'}]}},
+                ],
+            },
+            {
+                'id': 3795,
+                'date': 1797020000,
+                'text': 'Приглашаем на концерт ко Дню горняка!',
+                'attachments': [
+                    {'type': 'photo', 'photo': {'sizes': [{'width': 832, 'height': 1247, 'url': 'https://example.org/poster.jpg'}]}},
+                ],
+            },
+            {
+                'id': 3791,
+                'date': 1796800000,
+                'text': 'Старый пост до 3794 с двумя фото',
+                'attachments': [
+                    {'type': 'photo', 'photo': {'sizes': [{'width': 960, 'height': 640, 'url': 'https://example.org/old1.jpg'}]}},
+                    {'type': 'photo', 'photo': {'sizes': [{'width': 960, 'height': 640, 'url': 'https://example.org/old2.jpg'}]}},
+                ],
+            },
+        ]
+        res = self.sn.build_vk_gallery_items(posts, set(), min_post_id=3794)
+        ids = [x['id'] for x in res]
+        self.assertEqual(ids, ['gal-vk-3797', 'gal-vk-3796'])
+        self.assertEqual(res[0]['src'], 'https://example.org/horiz.jpg')
+        self.assertEqual(res[1]['src'], 'https://example.org/live.jpg')
+
+    def test_zabgu_detail_keeps_paragraphs_with_zabgu_and_probes_fresh_body(self):
+        import datetime as dt
+
+        now_d = dt.datetime.now(self.sn.CHITA_TZ).date()
+        mon_abbr = {v: k for k, v in self.sn.ZABGU_MONTHS.items() if k != 'МАЯ'}[now_d.month]
+        list_html = f'''
+        <div class="preview_new">
+          <a href="open_news.php?query=fresh_event_test&news_page=1&category=1">читать</a>
+          <div class="headline">Сотрудничество с промышленными партнёрами</div>
+          <img src="../photo/news/images/test.jpg" class="img_news">
+          <p class="day">{now_d.day} {mon_abbr}</p>
+          <p class="yearInTileNewsOnPageWithAllNews">{now_d.year}</p>
+        </div>
+        '''
+        detail_html = '''
+        <h1>Сотрудничество с промышленными партнёрами Забайкалья</h1>
+        <p>В ЗабГУ совместно с Быстринским ГОКом обсудили стажировки студентов и прикладные исследования для горной отрасли.</p>
+        '''
+
+        def fake_get(url, timeout=20):
+            if 'news.php?category=1&news_page=1' in url:
+                return list_html
+            if 'open_news.php?query=fresh_event_test' in url:
+                return detail_html
+            return ''
+
+        with mock.patch.object(self.sn, 'http_get_utf8', side_effect=fake_get):
+            items = self.sn.fetch_zabgu_items(set())
+
+        self.assertEqual(len(items), 1)
+        self.assertIn('ЗабГУ', items[0]['summary'])
+        self.assertIn('Быстринским ГОКом', items[0]['details'])
 
     def test_compress_image_bytes_downscales_wide_image_to_jpg(self):
         bmp = _make_patterned_bmp(1600, 1000)
@@ -210,13 +295,13 @@ class SyncNewsTests(unittest.TestCase):
                 'id': 200,
                 'date': 1797000000,
                 'text': 'Новейшее событие в Горной академии с фотографией для всех студентов!',
-                'attachments': [{'type': 'photo', 'photo': {'sizes': [{'width': 800, 'url': 'https://example.org/200.jpg'}]}}],
+                'attachments': [{'type': 'photo', 'photo': {'sizes': [{'width': 1200, 'height': 800, 'url': 'https://example.org/200.jpg'}]}}],
             },
             {
                 'id': 201,
                 'date': 1797001000,
                 'text': 'Ещё одна свежая фотография из корпуса на Кастринской улице.',
-                'attachments': [{'type': 'photo', 'photo': {'sizes': [{'width': 800, 'url': 'https://example.org/201.jpg'}]}}],
+                'attachments': [{'type': 'photo', 'photo': {'sizes': [{'width': 1200, 'height': 800, 'url': 'https://example.org/201.jpg'}]}}],
             },
         ]
 

@@ -24,6 +24,8 @@ $MaxGalleryItems = 6
 $GalleryMaxWidth = 960
 $NewsMaxWidth = 1080
 $JpegQuality = 78
+$MaxZabguDetailProbes = 8
+$ZabguFreshDays = 14
 $ImageExts = @('.jpg', '.jpeg', '.png', '.webp')
 $VkDomain = 'mosg_mining'
 $VkOwnerId = '-106344971'
@@ -40,13 +42,15 @@ $ZabguMonths = @{
     'ИЮН' = 6; 'ИЮЛ' = 7; 'АВГ' = 8; 'СЕН' = 9; 'ОКТ' = 10; 'НОЯ' = 11; 'ДЕК' = 12
 }
 
-$MiningRegex = '(?i)(горн(?:ая|ой|ую|ый|ого|ое|ых|ым|ом|як|оруд|одоб)|мосг|недропольз|рудник|карьер|маркшейд|обогащен|геолог|удокан|быстрин|ппгхо|росатом\s*недр|хиагд|мангазе|case-in|металлы\s+будущ|минеральн(?:ое|ого)\s+сырь|авдеев|шумилов)'
+$MiningRegex = '(?i)(горн(?:ая|ой|ую|ый|ого|ое|ых|ым|ом|як|оруд|одоб)|горнопромышл|мосг|недропольз|рудник|карьер|маркшейд|обогащен|геолог|удокан|быстрин|ппгхо|приаргунск|росатом\s*недр|хиагд|мангазе|норникел|харанорск|золото\s+дельмачик|геомикс|case-in|металлы\s+будущ|минеральн(?:ое|ого)\s+сырь|авдеев|шумилов)'
 $CareerRegex = '(?i)(ваканс|карьер|практик|стажировк|трудоустр|работодател|день\s+карьер|набор)'
 $PartnerRegex = '(?i)(быстрин|удокан|росатом|ппгхо|хиагд|мангазе|алрос|суэк|ареал|highland|micromine|полюс|соглашен|базов(?:ая|ую)\s+кафедр|партн[её]р)'
 $ScienceRegex = '(?i)(наук|конференц|case-in|кейс|рнф|грант|исследован|металлы\s+будущ|лаборатор|ноц|компас|форум|приоритет)'
 $GalSportRegex = '(?i)(спорт|спартакиад|волейбол|баскетбол|дартс|турнир|залинг|футбол|матч|соревнован|гонк|туризм)'
 $GalCultureRegex = '(?i)(хор|концерт|сцен|снег|варвар|творч|музык|танц|фестивал|песн|выступлен)'
 $GalTechRegex = '(?i)(?:(?<![А-Яа-яЁёA-Za-z0-9_])ит(?![А-Яа-яЁёA-Za-z0-9_])|имк|наук|case-in|компас|чемпионат|музей|инженер|игр|хакатон|цифров|лаборатор)'
+$GalPosterRegex = '(?i)(приглашае|жд[её]м\s+вас|регистрац|запись\s+открыта|открыт\s+набор|анонс|афиш|успей|приходи|начало\s+в\s+\d|состоится|вход\s+свободн|открытк|поздравля|ищет\s+(?:добрых\s+)?хозяев|отдадим|пристро)'
+$GalPetRegex = '(?i)(ищет\s+(?:добрых\s+)?хозяев|отдадим|пристро)'
 
 function Get-GalleryCategory([string]$Text) {
     if ($Text -match $GalSportRegex) { return 'Спорт' }
@@ -189,7 +193,7 @@ function Get-ZabguDetail([string]$DetailUrl, [string]$FallbackTitle) {
     foreach ($pm in [regex]::Matches($doc, '(?is)<p[^>]*>(.*?)</p>')) {
         $txt = Strip-Html $pm.Groups[1].Value
         if ($txt.Length -lt 45) { continue }
-        if ($txt -match '(©|ЗабГУ|Версия для слабовидящих|Поделиться|Все новости|Приёмная комиссия)') { continue }
+        if ($txt -match '(©|Версия для слабовидящих|Поделиться|Все новости|Приёмная комиссия|Политика конфиденциальности)') { continue }
         $paras += $txt
         if (($paras -join ' ').Length -ge 900) { break }
     }
@@ -294,11 +298,55 @@ function Build-VkNewsItems($Posts, [System.Collections.Generic.HashSet[string]]$
     return ,$results
 }
 
-function Build-VkGalleryItems($Posts, [System.Collections.Generic.HashSet[string]]$ExistingGalleryKeys) {
+function Get-VkGalleryPhotoInfo($Attachments, [int]$MaxPrefWidth = 1080) {
+    $cands = @()
+    foreach ($att in @($Attachments)) {
+        if ($att.type -eq 'photo' -and $att.photo -and $att.photo.sizes) {
+            $sizes = @($att.photo.sizes)
+            $pref = @($sizes | Where-Object { ([int]$_.width) -gt 0 -and ([int]$_.width) -le $MaxPrefWidth } | Sort-Object { [int]$_.width } -Descending)
+            $chosen = if ($pref.Count -gt 0) { $pref[0] } else { ($sizes | Sort-Object { [int]$_.width } | Select-Object -First 1) }
+            if ($chosen -and $chosen.url) {
+                $cands += [pscustomobject]@{
+                    Url    = [string]$chosen.url
+                    Width  = [int]($chosen.width)
+                    Height = [int]($chosen.height)
+                }
+            }
+        }
+    }
+    if ($cands.Count -eq 0) {
+        return @{ Url = $null; Width = 0; Height = 0; Count = 0 }
+    }
+    foreach ($c in $cands) {
+        if ($c.Width -gt 0 -and $c.Height -gt 0 -and $c.Width -gt $c.Height) {
+            return @{ Url = $c.Url; Width = $c.Width; Height = $c.Height; Count = $cands.Count }
+        }
+    }
+    return @{ Url = $cands[0].Url; Width = $cands[0].Width; Height = $cands[0].Height; Count = $cands.Count }
+}
+
+function Test-LiveGalleryPost($Post, [string]$CleanedText, [int]$PhotoCount, [int]$Width, [int]$Height) {
+    if ($PhotoCount -le 0) { return $false }
+    if ($CleanedText -match $GalPetRegex) { return $false }
+    if ($PhotoCount -ge 2) { return $true }
+    if ((-not $Post.attachments -or $Post.attachments.Count -eq 0) -and $Post.copy_history -and $Post.copy_history.Count -gt 0) { return $false }
+    if ($CleanedText -match $GalPosterRegex) { return $false }
+    if ($Width -gt 0 -and $Height -gt 0 -and $Width -lt ($Height * 1.1)) { return $false }
+    return $true
+}
+
+function Get-VkNumericPostId($Item) {
+    if ($Item.id -and ("$($Item.id)" -match '(\d+)$')) { return [int]$Matches[1] }
+    if ($Item.sourceUrl -and ("$($Item.sourceUrl)" -match 'wall-\d+_(\d+)')) { return [int]$Matches[1] }
+    return 0
+}
+
+function Build-VkGalleryItems($Posts, [System.Collections.Generic.HashSet[string]]$ExistingGalleryKeys, [int]$MinPostId = 0) {
     $results = @()
     $seenUrls = New-Object 'System.Collections.Generic.HashSet[string]'
     foreach ($post in @($Posts)) {
         if ($post.marked_as_ads -eq 1 -or -not $post.id) { continue }
+        if ($MinPostId -gt 0 -and ([int]$post.id) -le $MinPostId) { continue }
         $sourceUrl = "https://vk.com/wall${VkOwnerId}_$($post.id)"
         $key = Get-CanonicalKey $sourceUrl
         if ($ExistingGalleryKeys.Contains($key) -or $seenUrls.Contains($key)) { continue }
@@ -310,11 +358,11 @@ function Build-VkGalleryItems($Posts, [System.Collections.Generic.HashSet[string
             if (-not $rawText) { $rawText = ($post.copy_history[0].text + '').Trim() }
         }
 
-        $photoUrl = Get-VkPhotoUrl $atts $NewsMaxWidth
-        if (-not $photoUrl) { continue }
+        $photoInfo = Get-VkGalleryPhotoInfo $atts $NewsMaxWidth
+        $cleaned = Clean-VkText $rawText
+        if (-not $photoInfo.Url -or -not (Test-LiveGalleryPost $post $cleaned $photoInfo.Count $photoInfo.Width $photoInfo.Height)) { continue }
 
         $null = $seenUrls.Add($key)
-        $cleaned = Clean-VkText $rawText
         $firstLine = if ($cleaned) { ($cleaned -split "`n")[0] } else { '' }
         $headLine = [regex]::Replace($firstLine, '^[^\p{L}\p{N}«"]+', '').Trim()
         $title = if ($headLine) { Truncate-Words $headLine 95 } else { 'Фотохроника МОСГ' }
@@ -328,8 +376,8 @@ function Build-VkGalleryItems($Posts, [System.Collections.Generic.HashSet[string
             title          = $title
             sourceLabel    = 'ВКонтакте · МОСГ'
             sourceUrl      = $sourceUrl
-            src            = $photoUrl
-            fallbackSrc    = $photoUrl
+            src            = $photoInfo.Url
+            fallbackSrc    = $photoInfo.Url
             objectPosition = '50% 28%'
             alt            = $title
         }
@@ -348,6 +396,8 @@ function Get-ZabguItems([System.Collections.Generic.HashSet[string]]$ExistingKey
     $results = @()
     $seenBatch = New-Object 'System.Collections.Generic.HashSet[string]'
     $sha1 = [System.Security.Cryptography.SHA1]::Create()
+    $nowChitaDate = [datetimeoffset]::UtcNow.ToOffset([timespan]::FromHours(9)).Date
+    $detailProbes = 0
 
     try {
         for ($page = 1; $page -le 3; $page++) {
@@ -371,7 +421,6 @@ function Get-ZabguItems([System.Collections.Generic.HashSet[string]]$ExistingKey
 
                 if ($chunk -notmatch '(?is)<div\s+class=["'']headline["'']>(.*?)</div>') { continue }
                 $rawTitle = Strip-Html $Matches[1]
-                if ("$rawTitle $key" -notmatch $MiningRegex) { continue }
 
                 if ($chunk -notmatch '(?is)<p\s+class=["'']day["'']>\s*(\d{1,2})\s*([А-ЯЁ]{3})\s*</p>') { continue }
                 $dayNum = [int]$Matches[1]
@@ -384,13 +433,24 @@ function Get-ZabguItems([System.Collections.Generic.HashSet[string]]$ExistingKey
 
                 $null = $seenBatch.Add($key)
                 $postDt = Get-Date -Year $yearNum -Month $monNum -Day $dayNum
+                $isFresh = ($nowChitaDate - $postDt.Date).TotalDays -le $ZabguFreshDays
+                $titleMatch = ("$rawTitle $key" -match $MiningRegex)
+
+                if ($titleMatch) {
+                    $detail = Get-ZabguDetail $fullUrl $rawTitle
+                } elseif ($page -le 2 -and $isFresh -and $detailProbes -lt $MaxZabguDetailProbes) {
+                    $detailProbes++
+                    $detail = Get-ZabguDetail $fullUrl $rawTitle
+                    if ("$($detail.Title) $($detail.Summary) $($detail.Details)" -notmatch $MiningRegex) { continue }
+                } else {
+                    continue
+                }
 
                 $imgUrl = 'assets/img/corpus-hall-ga.jpg'
                 if ($chunk -match '<img[^>]+src=["'']([^"'']+)["''][^>]*class=["'']img_news["'']' -or $chunk -match '<img[^>]+class=["'']img_news["''][^>]*src=["'']([^"'']+)["'']') {
                     $imgUrl = Resolve-ZabguUrl $Matches[1]
                 }
 
-                $detail = Get-ZabguDetail $fullUrl $rawTitle
                 $hashBytes = $sha1.ComputeHash([System.Text.Encoding]::UTF8.GetBytes($key))
                 $hashHex = ([System.BitConverter]::ToString($hashBytes) -replace '-', '').ToLowerInvariant().Substring(0, 8)
                 $itemId = "zabgu-$($postDt.ToString('yyyyMMdd'))-$hashHex"
@@ -539,13 +599,21 @@ foreach ($g in $existingGallery) {
     if ($g.sourceUrl) { $null = $existingGalKeys.Add((Get-CanonicalKey $g.sourceUrl)) }
 }
 
+$minGalleryPostId = 0
+if ($existingGallery.Count -ge $MaxGalleryItems) {
+    foreach ($g in $existingGallery) {
+        $gid = Get-VkNumericPostId $g
+        if ($gid -gt $minGalleryPostId) { $minGalleryPostId = $gid }
+    }
+}
+
 $vkPosts = @(Get-VkWallPosts 25)
 $newItems = @(
     @(Build-VkNewsItems $vkPosts $existingKeys) + @(Get-ZabguItems $existingKeys) |
     Where-Object { $_ -is [pscustomobject] -and $_.id }
 )
 $newGallery = @(
-    @(Build-VkGalleryItems $vkPosts $existingGalKeys) |
+    @(Build-VkGalleryItems $vkPosts $existingGalKeys $minGalleryPostId) |
     Where-Object { $_ -is [pscustomobject] -and $_.id }
 )
 

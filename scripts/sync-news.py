@@ -18,6 +18,8 @@ import io
 import json
 import os
 import re
+import shutil
+import ssl
 import subprocess
 import sys
 import tempfile
@@ -37,6 +39,8 @@ GALLERY_MAX_WIDTH = 960
 NEWS_MAX_WIDTH = 1080
 JPEG_QUALITY = 78
 RECOMPRESS_THRESHOLD_BYTES = 160 * 1024
+MAX_ZABGU_DETAIL_PROBES = 8
+ZABGU_FRESH_DAYS = 14
 IMAGE_EXTS = {".jpg", ".jpeg", ".png", ".webp"}
 VK_DOMAIN = "mosg_mining"
 VK_OWNER_ID = "-106344971"
@@ -76,9 +80,10 @@ ZABGU_MONTHS = {
 }
 
 MINING_RE = re.compile(
-    r"(горн(?:ая|ой|ую|ый|ого|ое|ых|ым|ом|як|оруд|одоб)|мосг|недропольз|рудник|карьер|"
-    r"маркшейд|обогащен|геолог|удокан|быстрин|ппгхо|росатом\s*недр|хиагд|мангазе|"
-    r"case-in|металлы\s+будущ|минеральн(?:ое|ого)\s+сырь|авдеев|шумилов)",
+    r"(горн(?:ая|ой|ую|ый|ого|ое|ых|ым|ом|як|оруд|одоб)|горнопромышл|мосг|недропольз|рудник|карьер|"
+    r"маркшейд|обогащен|геолог|удокан|быстрин|ппгхо|приаргунск|росатом\s*недр|хиагд|мангазе|"
+    r"норникел|харанорск|золото\s+дельмачик|геомикс|case-in|металлы\s+будущ|"
+    r"минеральн(?:ое|ого)\s+сырь|авдеев|шумилов)",
     re.IGNORECASE,
 )
 
@@ -109,6 +114,12 @@ GAL_TECH_RE = re.compile(
     r"(?:(?<![А-Яа-яЁёA-Za-z0-9_])ит(?![А-Яа-яЁёA-Za-z0-9_])|имк|наук|case-in|компас|чемпионат|музей|инженер|игр|хакатон|цифров|лаборатор)",
     re.IGNORECASE,
 )
+GAL_POSTER_RE = re.compile(
+    r"(приглашае|жд[её]м\s+вас|регистрац|запись\s+открыта|открыт\s+набор|анонс|афиш|успей|приходи|"
+    r"начало\s+в\s+\d|состоится|вход\s+свободн|открытк|поздравля|ищет\s+(?:добрых\s+)?хозяев|отдадим|пристро)",
+    re.IGNORECASE,
+)
+GAL_PET_RE = re.compile(r"(ищет\s+(?:добрых\s+)?хозяев|отдадим|пристро)", re.IGNORECASE)
 
 
 def classify_gallery_category(text: str) -> str:
@@ -178,8 +189,36 @@ def canonical_key(source_url: str) -> str:
 
 def http_get_bytes(url: str, timeout: int = 20) -> bytes:
     req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        return resp.read()
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            return resp.read()
+    except Exception as exc:
+        low = str(exc).lower()
+        is_ssl = (
+            isinstance(exc, ssl.SSLError)
+            or isinstance(getattr(exc, "reason", None), ssl.SSLError)
+            or "certificate_verify_failed" in low
+            or "ssl" in low
+            or "handshake" in low
+        )
+        curl_bin = (shutil.which("curl.exe") or shutil.which("curl")) if is_ssl else None
+        if not curl_bin:
+            raise
+        proc = subprocess.run(
+            [
+                curl_bin,
+                "-sSL",
+                "--connect-timeout", "8",
+                "--max-time", str(max(5, int(timeout))),
+                "-A", USER_AGENT,
+                url,
+            ],
+            capture_output=True,
+            timeout=int(timeout) + 5,
+        )
+        if proc.returncode != 0:
+            raise
+        return proc.stdout
 
 
 def http_get_utf8(url: str, timeout: int = 20) -> str:
@@ -311,7 +350,70 @@ def build_vk_news_items(posts: list[dict], existing_keys: set[str]) -> list[dict
     return items
 
 
-def build_vk_gallery_items(posts: list[dict], existing_gallery_keys: set[str]) -> list[dict]:
+def _select_vk_gallery_photo_url(
+    attachments: list[dict], max_pref_width: int = NEWS_MAX_WIDTH
+) -> tuple[str | None, int, int, int]:
+    candidates: list[tuple[str, int, int]] = []
+    for att in attachments or []:
+        if att.get("type") != "photo":
+            continue
+        sizes = att.get("photo", {}).get("sizes") or []
+        preferred = [s for s in sizes if 0 < (s.get("width") or 0) <= max_pref_width]
+        if preferred:
+            chosen = max(preferred, key=lambda s: s.get("width") or 0)
+        else:
+            chosen = min(sizes, key=lambda s: s.get("width") or 99999, default=None)
+        if chosen and chosen.get("url"):
+            candidates.append((chosen["url"], int(chosen.get("width") or 0), int(chosen.get("height") or 0)))
+
+    if not candidates:
+        return None, 0, 0, 0
+
+    for url, w, h in candidates:
+        if w > 0 and h > 0 and w > h:
+            return url, w, h, len(candidates)
+
+    first_url, first_w, first_h = candidates[0]
+    return first_url, first_w, first_h, len(candidates)
+
+
+def _is_live_gallery_post(
+    post: dict,
+    cleaned_text: str,
+    photo_count: int,
+    width: int,
+    height: int,
+) -> bool:
+    if photo_count <= 0:
+        return False
+    if GAL_PET_RE.search(cleaned_text):
+        return False
+    if photo_count >= 2:
+        return True
+    if not post.get("attachments") and bool(post.get("copy_history")):
+        return False
+    if GAL_POSTER_RE.search(cleaned_text):
+        return False
+    if width > 0 and height > 0 and width < height * 1.1:
+        return False
+    return True
+
+
+def _extract_vk_post_id(item: dict) -> int:
+    raw_id = str(item.get("id") or "")
+    m_id = re.search(r"(\d+)$", raw_id)
+    if m_id:
+        return int(m_id.group(1))
+    src_url = str(item.get("sourceUrl") or "")
+    m_url = re.search(r"wall-\d+_(\d+)", src_url)
+    if m_url:
+        return int(m_url.group(1))
+    return 0
+
+
+def build_vk_gallery_items(
+    posts: list[dict], existing_gallery_keys: set[str], min_post_id: int = 0
+) -> list[dict]:
     items = []
     seen_urls: set[str] = set()
     for post in posts:
@@ -319,6 +421,12 @@ def build_vk_gallery_items(posts: list[dict], existing_gallery_keys: set[str]) -
             continue
         post_id = post.get("id")
         if not post_id:
+            continue
+        try:
+            numeric_id = int(post_id)
+        except (TypeError, ValueError):
+            numeric_id = 0
+        if min_post_id > 0 and numeric_id > 0 and numeric_id <= min_post_id:
             continue
 
         source_url = f"https://vk.com/wall{VK_OWNER_ID}_{post_id}"
@@ -334,12 +442,12 @@ def build_vk_gallery_items(posts: list[dict], existing_gallery_keys: set[str]) -
             if not raw_text:
                 raw_text = (first_copy.get("text") or "").strip()
 
-        photo_url = _select_vk_photo_url(attachments, NEWS_MAX_WIDTH)
-        if not photo_url:
+        photo_url, width, height, photo_count = _select_vk_gallery_photo_url(attachments, NEWS_MAX_WIDTH)
+        cleaned = clean_vk_text(raw_text)
+        if not photo_url or not _is_live_gallery_post(post, cleaned, photo_count, width, height):
             continue
 
         seen_urls.add(key)
-        cleaned = clean_vk_text(raw_text)
         first_line = cleaned.split("\n")[0] if cleaned else ""
         title_clean = re.sub(r"^[⚡🔥📣🎓⛏️💚✨📸🎬🏆\s]+", "", first_line).strip()
         title = truncate_words(title_clean, 95) if title_clean else "Фотохроника МОСГ"
@@ -394,7 +502,7 @@ def fetch_zabgu_detail(detail_url: str, fallback_title: str) -> tuple[str, str, 
         txt = strip_html(pm.group(1))
         if len(txt) < 45:
             continue
-        if re.search(r"(©|ЗабГУ|Версия для слабовидящих|Поделиться|Все новости|Приёмная комиссия)", txt):
+        if re.search(r"(©|Версия для слабовидящих|Поделиться|Все новости|Приёмная комиссия|Политика конфиденциальности)", txt):
             continue
         paragraphs.append(txt)
         if len(" ".join(paragraphs)) >= 900:
@@ -412,6 +520,8 @@ def fetch_zabgu_detail(detail_url: str, fallback_title: str) -> tuple[str, str, 
 def fetch_zabgu_items(existing_keys: set[str]) -> list[dict]:
     items = []
     seen_batch: set[str] = set()
+    now_chita_date = dt.datetime.now(CHITA_TZ).date()
+    detail_probes = 0
 
     for page in range(1, 4):
         list_url = f"{ZABGU_BASE}/php/news.php?category=1&news_page={page}"
@@ -441,11 +551,6 @@ def fetch_zabgu_items(existing_keys: set[str]) -> list[dict]:
             if key in existing_keys or key in seen_batch:
                 continue
 
-            raw_title = strip_html(m_head.group(1))
-            if not MINING_RE.search(f"{raw_title} {key}"):
-                continue
-
-            seen_batch.add(key)
             day_num = int(m_day.group(1))
             mon_abbr = m_day.group(2).upper()
             year_num = int(m_year.group(1))
@@ -454,12 +559,27 @@ def fetch_zabgu_items(existing_keys: set[str]) -> list[dict]:
                 continue
 
             post_date = dt.date(year_num, mon_num, day_num)
+            raw_title = strip_html(m_head.group(1))
+            seen_batch.add(key)
+
+            title_match = bool(MINING_RE.search(f"{raw_title} {key}"))
+            is_fresh = (now_chita_date - post_date).days <= ZABGU_FRESH_DAYS
+
+            if title_match:
+                full_title, summary, details = fetch_zabgu_detail(full_url, raw_title)
+            elif page <= 2 and is_fresh and detail_probes < MAX_ZABGU_DETAIL_PROBES:
+                detail_probes += 1
+                full_title, summary, details = fetch_zabgu_detail(full_url, raw_title)
+                if not MINING_RE.search(f"{full_title} {summary} {details}"):
+                    continue
+            else:
+                continue
+
             img_url = "assets/img/corpus-hall-ga.jpg"
             if m_img:
                 img_rel = html.unescape(m_img.group(1)).strip()
                 img_url = urllib.parse.urljoin(f"{ZABGU_BASE}/php/", img_rel)
 
-            full_title, summary, details = fetch_zabgu_detail(full_url, raw_title)
             slug_hash = hashlib.sha1(key.encode("utf-8")).hexdigest()[:8]
             item_id = f"zabgu-{post_date.strftime('%Y%m%d')}-{slug_hash}"
 
@@ -704,9 +824,15 @@ def main() -> int:
     existing_keys = {canonical_key(item.get("sourceUrl", "")) for item in existing_items}
     existing_gallery_keys = {canonical_key(item.get("sourceUrl", "")) for item in existing_gallery}
 
+    min_gallery_post_id = (
+        max((_extract_vk_post_id(g) for g in existing_gallery), default=0)
+        if len(existing_gallery) >= MAX_GALLERY_ITEMS
+        else 0
+    )
+
     vk_posts = fetch_vk_wall_posts(count=25)
     new_items = build_vk_news_items(vk_posts, existing_keys) + fetch_zabgu_items(existing_keys)
-    new_gallery = build_vk_gallery_items(vk_posts, existing_gallery_keys)
+    new_gallery = build_vk_gallery_items(vk_posts, existing_gallery_keys, min_post_id=min_gallery_post_id)
 
     merged_items = new_items + existing_items
     merged_items.sort(key=lambda x: (x.get("isoDate", ""), x.get("id", "")), reverse=True)
