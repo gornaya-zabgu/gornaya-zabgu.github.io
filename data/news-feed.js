@@ -1,5 +1,5 @@
 window.GA_NEWS_FEED = {
-  "updatedAt": "2026-12-13T02:34:35+09:00",
+  "updatedAt": "2026-12-13T03:51:02+09:00",
   "updatedLabel": "13 декабря 2026",
   "sources": [
     "vk.com/mosg_mining",
