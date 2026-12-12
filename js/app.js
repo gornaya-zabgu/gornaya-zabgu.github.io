@@ -1190,10 +1190,16 @@
     var galOpenBtn = e.target.closest('[data-open-lightbox="gallery"]');
     if (galOpenBtn) {
       var id = galOpenBtn.getAttribute('data-lightbox-id');
-      var activeGalCat = state.galleryCategory || 'Все';
-      var list = window.GA_DATA.mosg.gallery.filter(function (g) {
-        return activeGalCat === 'Все' || g.category === activeGalCat;
-      });
+      var feedGal = (window.GA_NEWS_FEED && Array.isArray(window.GA_NEWS_FEED.gallery) && window.GA_NEWS_FEED.gallery.length)
+        ? window.GA_NEWS_FEED.gallery
+        : ((window.GA_DATA && window.GA_DATA.mosg && Array.isArray(window.GA_DATA.mosg.gallery)) ? window.GA_DATA.mosg.gallery : []);
+      var list = feedGal.slice().sort(function (a, b) {
+        var da = a.isoDate || '';
+        var db = b.isoDate || '';
+        var cmp = db.localeCompare(da);
+        if (cmp !== 0) return cmp;
+        return String(b.id || '').localeCompare(String(a.id || ''));
+      }).slice(0, 6);
       var foundIdx = list.findIndex(function (g) { return g.id === id; });
       openLightbox(list, Math.max(0, foundIdx));
       return;

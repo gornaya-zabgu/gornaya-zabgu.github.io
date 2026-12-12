@@ -25,7 +25,7 @@
       styleAttr +
       ' alt="' + esc(imgObj.alt || '') + '" ' +
       loading +
-      ' onerror="window.GA_IMG_ERR && window.GA_IMG_ERR(this)">'
+      ' decoding="async" onerror="window.GA_IMG_ERR && window.GA_IMG_ERR(this)">'
     );
   }
 
@@ -43,6 +43,20 @@
       return feed.items;
     }
     return (window.GA_DATA && Array.isArray(window.GA_DATA.news)) ? window.GA_DATA.news : [];
+  }
+
+  function getMosgGallery() {
+    var feed = window.GA_NEWS_FEED;
+    var raw = (feed && Array.isArray(feed.gallery) && feed.gallery.length)
+      ? feed.gallery
+      : ((window.GA_DATA && window.GA_DATA.mosg && Array.isArray(window.GA_DATA.mosg.gallery)) ? window.GA_DATA.mosg.gallery : []);
+    return raw.slice().sort(function (a, b) {
+      var da = a.isoDate || '';
+      var db = b.isoDate || '';
+      var cmp = db.localeCompare(da);
+      if (cmp !== 0) return cmp;
+      return String(b.id || '').localeCompare(String(a.id || ''));
+    }).slice(0, 6);
   }
 
   function home(state) {
@@ -1196,6 +1210,7 @@
       );
     }).join('');
 
+    var freshGallery = getMosgGallery();
     var hubTab = state.slHubTab === 'chronicle' ? 'chronicle' : 'gallery';
     var hubBodyHtml = '';
 
@@ -1226,23 +1241,16 @@
           eventsToggleHtml +
         '</div>';
     } else {
-      var galCats = ['Все', 'Спорт', 'Творчество и Хор', 'ИТ и наука', 'Общежитие и традиции'];
-      var activeGalCat = state.galleryCategory || 'Все';
-      var filteredGal = M.gallery.filter(function (g) {
-        return activeGalCat === 'Все' || g.category === activeGalCat;
-      }).slice().sort(function (a, b) {
-        var da = a.isoDate || '';
-        var db = b.isoDate || '';
-        return db.localeCompare(da);
-      });
-      var visibleGal = state.showAllGallery ? filteredGal : filteredGal.slice(0, 6);
+      var syncUpdated = (window.GA_NEWS_FEED && window.GA_NEWS_FEED.updatedLabel)
+        ? (' · обновлено ' + esc(window.GA_NEWS_FEED.updatedLabel))
+        : '';
+      var galBarHtml =
+        '<div class="sl-gal-bar">' +
+          '<div class="sl-gal-bar-note">Показываем <strong>' + freshGallery.length + ' самых свежих кадров</strong> из МОСГ ВКонтакте' + syncUpdated + '</div>' +
+          '<a href="https://vk.com/albums-106344971" target="_blank" rel="noopener noreferrer" class="sl-gal-bar-link">Все альбомы ВК ↗</a>' +
+        '</div>';
 
-      var galPillsHtml = galCats.map(function (c) {
-        var isAct = c === activeGalCat;
-        return '<button type="button" class="' + (isAct ? 'sl-gal-pill is-active' : 'sl-gal-pill') + '" data-gal-cat="' + esc(c) + '">' + esc(c) + '</button>';
-      }).join('');
-
-      var galCardsHtml = visibleGal.map(function (g) {
+      var galCardsHtml = freshGallery.map(function (g) {
         return (
           '<button type="button" class="sl-gal-item" data-open-lightbox="gallery" data-lightbox-id="' + esc(g.id) + '" aria-label="Открыть фото: ' + esc(g.title) + '">' +
             '<div class="sl-gal-thumb">' +
@@ -1260,17 +1268,17 @@
         );
       }).join('');
 
-      var galToggleHtml = filteredGal.length > 6
-        ? '<div class="section-toggle-wrap"><button type="button" class="btn btn--secondary btn--sm" data-toggle-gallery>' +
-            (state.showAllGallery ? 'Свернуть фотоархив' : 'Показать все фото (' + filteredGal.length + ')') +
-          '</button></div>'
-        : '';
+      var galFooterHtml =
+        '<div class="sl-gal-footer">' +
+          '<span class="sl-gal-footer-note">На сайте хранятся только 6 последних сжатых кадров, чтобы страницы открывались быстро · остальные снимки бережно лежат ВКонтакте.</span>' +
+          '<a href="https://vk.com/albums-106344971" target="_blank" rel="noopener noreferrer" class="btn btn--secondary btn--sm">Весь фотоархив МОСГ ВКонтакте ↗</a>' +
+        '</div>';
 
       hubBodyHtml =
         '<div class="sl-hub-body">' +
-          '<div class="sl-gal-pills" role="group" aria-label="Фильтр фотогалереи">' + galPillsHtml + '</div>' +
+          galBarHtml +
           '<div class="sl-gallery-grid">' + galCardsHtml + '</div>' +
-          galToggleHtml +
+          galFooterHtml +
         '</div>';
     }
 
@@ -1369,10 +1377,10 @@
             '<div class="sl-hub-head">' +
               '<div>' +
                 '<span class="eyebrow">Жизнь в кадрах и датах</span>' +
-                '<h2 class="section-title" style="margin-top:8px;">Фотоархив и хроника МОСГ</h2>' +
+                '<h2 class="section-title" style="margin-top:8px;">Свежие кадры и хроника МОСГ</h2>' +
               '</div>' +
               '<div class="sl-hub-tabs" role="tablist" aria-label="Переключатель архива и хроники">' +
-                '<button type="button" role="tab" aria-selected="' + (hubTab === 'gallery' ? 'true' : 'false') + '" class="sl-hub-tab' + (hubTab === 'gallery' ? ' is-active' : '') + '" data-sl-hub-tab="gallery">Фотоархив (' + M.gallery.length + ')</button>' +
+                '<button type="button" role="tab" aria-selected="' + (hubTab === 'gallery' ? 'true' : 'false') + '" class="sl-hub-tab' + (hubTab === 'gallery' ? ' is-active' : '') + '" data-sl-hub-tab="gallery">Свежие фото (' + freshGallery.length + ')</button>' +
                 '<button type="button" role="tab" aria-selected="' + (hubTab === 'chronicle' ? 'true' : 'false') + '" class="sl-hub-tab' + (hubTab === 'chronicle' ? ' is-active' : '') + '" data-sl-hub-tab="chronicle">Хроника (' + M.eventsChronicle.length + ')</button>' +
               '</div>' +
             '</div>' +

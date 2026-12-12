@@ -1,44 +1,186 @@
 window.GA_NEWS_FEED = {
-  "updatedAt": "2026-11-29T18:50:00+09:00",
-  "updatedLabel": "29 ноября 2026",
+  "updatedAt": "2026-12-12T17:50:00+09:00",
+  "updatedLabel": "12 декабря 2026",
   "sources": [
     "vk.com/mosg_mining",
     "zabgu.ru"
   ],
   "items": [
     {
-      "id": "vk-3769",
-      "isoDate": "2026-11-29",
-      "date": "29 ноября 2026",
-      "category": "Студенты",
-      "title": "Игровой вечер «Мафия» в Горной академии пройдёт 1 декабря",
-      "summary": "МОСГ приглашает студентов проверить интуицию и умение убеждать 1 декабря в 16:30 по адресу ул. Кастринская, 1, корп. 2.",
-      "details": "Анонс опубликован активом МОСГ 29 ноября 2026 года. Встреча для любителей командной детективной игры состоится 1 декабря в 16:30 в корпусе Горного факультета (ул. Кастринская, д. 1, корп. 2). Заявки на участие принимаются в комментариях к публикации ВКонтакте.",
+      "id": "zabgu-20261211-strat",
+      "isoDate": "2026-12-11",
+      "date": "11 декабря 2026",
+      "category": "Партнёры",
+      "title": "Кадры, наука, промышленность: стратегическая сессия ЗабГУ с горными компаниями",
+      "summary": "На сессии «Развитие человеческого капитала на Дальнем Востоке» представители Быстринского ГОКа, «Удоканской меди», «Хиагды» и «Мангазея Майнинг» обсудили подготовку кадров и научные задачи.",
+      "details": "В ЗабГУ прошла стратегическая сессия «Развитие человеческого капитала на Дальнем Востоке» с участием представителей Быстринского ГОКа, «Удоканской меди», «Хиагды», «Золота Дельмачик», «Ареала», «Мангазея Майнинг» и ООО «ГЕОМИКС». Обсуждались кадровый дефицит и переориентация научных исследований вуза на реальные производственные задачи горнодобывающих компаний.",
       "image": {
-        "src": "assets/img/news/vk-3769.jpg",
-        "fallbackSrc": "https://sun9-70.userapi.com/s/v1/ig2/SaV1DaWrgZT1j7NiUKvtx67wdOYEJ-38GXr5SO279NLzknmSPkFoxqmshHE8qVle_SroqmOd_vsLKd-3kokETTDOcnbBnw.jpg?quality=95&as=32x20,48x30,72x45,108x68,160x101,240x152,360x227,480x303,540x341,640x404,720x455,814x514&from=bu&u=Y5SK_-aQPR4AUYMl7F-xS5w6b9knrxAQqylbXDKy80Y&cs=814x0",
-        "objectPosition": "50% 62%",
-        "alt": "Афиша вечера игры в Мафию 1 декабря в Горной академии"
+        "src": "assets/img/news/zabgu-20261211-strat.jpg",
+        "fallbackSrc": "https://zabgu.ru/photo/news/images/face_news_picture_8670.jpg",
+        "alt": "Стратегическая сессия ЗабГУ с участием представителей горнодобывающих компаний"
       },
-      "sourceLabel": "МОСГ ВК (wall-106344971_3769)",
-      "sourceUrl": "https://vk.com/wall-106344971_3769"
+      "sourceLabel": "ЗабГУ (zabgu.ru)",
+      "sourceUrl": "https://zabgu.ru/php/open_news.php?query=v_zabgu_obsudili_novy%27e_podxody%27_k_sotrudnichestvu_na_strategicheskoj_sessii&news_page=1&category=1"
     },
     {
-      "id": "vk-3767",
-      "isoDate": "2026-11-29",
-      "date": "29 ноября 2026",
+      "id": "vk-3794",
+      "isoDate": "2026-12-10",
+      "date": "10 декабря 2026",
       "category": "Студенты",
-      "title": "Поздравление с Днём матери от актива Горной академии",
-      "summary": "МОСГ поздравил мам студентов с праздником, поблагодарив за поддержку перед сложными экзаменами, заботу и веру в будущих горняков.",
-      "details": "Праздничная публикация МОСГ ко Дню матери вышла 29 ноября 2026 года. Студенческий актив выразил признательность мамам за терпение, мудрые советы и постоянную опору на пути к вершинам учёбы и профессии.",
+      "title": "Итоги спартакиады ЗабГУ по волейболу: две команды Горной академии",
+      "summary": "В соревнованиях по волейболу в рамках спартакиады ЗабГУ от Горной академии выступили две команды, заняв 5-е и 6-е места.",
+      "details": "В конце ноября прошли соревнования по волейболу в рамках спартакиады ЗабГУ, в которых от Горной академии участвовали две команды. По итогам турнира команды горняков заняли 5-е и 6-е места, показав достойную борьбу и слаженную командную игру.",
       "image": {
-        "src": "assets/img/news/vk-3767.jpg",
-        "fallbackSrc": "https://sun9-46.userapi.com/s/v1/ig2/SooGSv-cXel9Y0rf6t-NnAwjPmBNg_XmsD7lir8xBfgdurYEML-_cDnzlkrpGZxcCjrhES5lD21yznnU6YXHkdk8.jpg?quality=95&as=32x32,48x48,72x72,108x108,160x159,240x239,360x358,480x478,540x538,640x637,665x662&from=bu&u=NlT_AWakd1iTnRuFHvK83b25WybsOorAJkNA49f2TPk&cs=665x0",
-        "objectPosition": "50% 48%",
-        "alt": "Праздничная открытка МОСГ С Днём матери"
+        "src": "assets/img/news/vk-3794.jpg",
+        "fallbackSrc": "https://sun9-84.userapi.com/s/v1/ig2/3UPR2WhnuxRxyn7TOdoLmoZoPLMkZ9cdvf7yzbJf5eYWVNdIvA14mUiRMqSy6DeghBdhENwRpaRjZscUA8Vi8P8cOI-vGA.jpg?quality=95&as=32x24,48x36,72x53,108x80,160x119,240x178,360x267,480x356,540x400,640x474,720x534,1080x801,1206x894&from=bu&u=hc5vhbPFrshydMcyGHK8d8NPK4AQAFC_dL1k8CzAgYg&cs=640x0",
+        "alt": "Матч команд Горной академии на спартакиаде ЗабГУ по волейболу"
       },
-      "sourceLabel": "МОСГ ВК (wall-106344971_3767)",
-      "sourceUrl": "https://vk.com/wall-106344971_3767"
+      "sourceLabel": "МОСГ ВК (wall-106344971_3794)",
+      "sourceUrl": "https://vk.com/wall-106344971_3794"
+    },
+    {
+      "id": "vk-3791",
+      "isoDate": "2026-12-09",
+      "date": "9 декабря 2026",
+      "category": "Студенты",
+      "title": "День Святой Варвары: приглашение на праздничный концерт 17 декабря",
+      "summary": "В честь покровительницы горняков МОСГ приглашает студентов и преподавателей 17 декабря в 13:00 в актовый зал на ул. Александро-Заводской, 30.",
+      "details": "17 декабря горняки отмечают День Святой Варвары — покровительницы и защитницы людей опасных профессий. В честь праздника МОСГ приглашает всех на торжественный концерт 17 декабря в 13:00 в актовый зал на ул. Александро-Заводской, 30.",
+      "image": {
+        "src": "assets/img/news/vk-3791.jpg",
+        "fallbackSrc": "https://sun9-4.userapi.com/s/v1/ig2/7frTF-SmXnAAKL6PvJwgYRIbsXLimm0LSu6xy6b2DyVr8b2T1lDcxaWv2aiwfkCL4xdu9iNOkAM1GJfDTTnsUfCj.jpg?quality=95&as=32x48,48x72,72x108,108x162,160x240,240x360,360x540,480x719,540x809,640x959,720x1079,832x1247&from=bu&u=PtKIDFVszxf_mtSJs_6MukFBcZeGoVck_yapS0rrdiE&cs=832x0",
+        "alt": "Афиша концерта ко Дню Святой Варвары 17 декабря"
+      },
+      "sourceLabel": "МОСГ ВК (wall-106344971_3791)",
+      "sourceUrl": "https://vk.com/wall-106344971_3791"
+    },
+    {
+      "id": "vk-3789",
+      "isoDate": "2026-12-09",
+      "date": "9 декабря 2026",
+      "category": "Студенты",
+      "title": "Горная академия — в строю! Собрано более 50 спальных мешков",
+      "summary": "Студенческие группы, кафедры и офисы Горного, ФКНиТ и Энергетического факультетов ЗабГУ собрали более 50 спальных мешков для российских бойцов.",
+      "details": "Студенческие группы, кафедры и офисы Горного, ФКНиТ и Энергетического факультетов ЗабГУ объединились и собрали более 50 спальных мешков для российских бойцов. Организаторы поблагодарили всех студентов и сотрудников, кто помог приобрести, собрать и доставить гуманитарную помощь.",
+      "image": {
+        "src": "assets/img/news/vk-3789.jpg",
+        "fallbackSrc": "https://sun9-66.userapi.com/s/v1/ig2/EwAWRWVNp4L1H9gVlAUTGMJCLxORFeP-R4K1OGz1LkKF1JWe3M65PjLHAew07nyHFhXuqDHXqfAeTTN8DSYisNxHBZeEvA.jpg?quality=95&as=32x43,48x64,72x96,108x144,160x213,240x320,360x480,480x640,540x720,640x853,720x960,1080x1440,1280x1707,1440x1920,1920x2560&from=bu&u=_Vu25MiLnCk0aGeO69LDaFkjU66Ddgo1XZZUtG0Di0U&cs=1080x0",
+        "alt": "Студенты и сотрудники Горной академии со спальными мешками для бойцов"
+      },
+      "sourceLabel": "МОСГ ВК (wall-106344971_3789)",
+      "sourceUrl": "https://vk.com/wall-106344971_3789"
+    },
+    {
+      "id": "zabgu-20261209-nauka",
+      "isoDate": "2026-12-09",
+      "date": "9 декабря 2026",
+      "category": "Наука",
+      "title": "Итоги «Науки первого семестра»: победа геологического проекта Ивана Дутова",
+      "summary": "В конкурсе студенческих исследований программы «Приоритет-2030» победил проект по геологии роговиков Титовской сопки.",
+      "details": "В рамках программы «Приоритет-2030» в ЗабГУ подведены итоги конкурса студенческих исследований «Наука первого семестра» по геологии, робототехнике и экологии. В числе шести победителей — проект Ивана Дутова по геологии «Кларки химических элементов роговиков Титовской сопки как маркер минерального сырья».",
+      "image": {
+        "src": "assets/img/news/zabgu-20261209-nauka.jpg",
+        "fallbackSrc": "https://zabgu.ru/photo/news/images/face_news_picture_8665.jpg",
+        "alt": "Итоги конкурса студенческих исследований Наука первого семестра в ЗабГУ"
+      },
+      "sourceLabel": "ЗабГУ (zabgu.ru)",
+      "sourceUrl": "https://zabgu.ru/php/open_news.php?query=ot_nauchnoj_idei_k_issledovaniyu_-_itogi_*nauki_pervogo_semestra*&news_page=2&category=1"
+    },
+    {
+      "id": "vk-3785",
+      "isoDate": "2026-12-07",
+      "date": "7 декабря 2026",
+      "category": "Студенты",
+      "title": "Новогодний кинопросмотр, «Снежная мастерская» и «Ненаучная конференция»",
+      "summary": "В корпусе на Кастринской прошли зимние творческие вечера: новогодний кинопросмотр, мастер-класс и шуточная «Ненаучная конференция».",
+      "details": "Горная академия провела серию предновогодних студенческих событий: 8 декабря состоялись кинопросмотр и мастер-класс «Снежная мастерская», а 9 декабря в ауд. 105 (ул. Кастринская, 1, к. 2) — шуточная «Ненаучная конференция», где команды до 5 человек представили креативные образы и оригинальные псевдонаучные теории.",
+      "image": {
+        "src": "assets/img/news/vk-3785.jpg",
+        "fallbackSrc": "https://sun9-62.userapi.com/s/v1/ig2/KDJl27TT5-QZj0y9QATCwMXc_BsaDZSb7fdp6FmXKX3xCRRTTHI3Gm2tl4711m0BOxPslT5UdrmAoqiCNJZJNk1dWNyQIw.jpg?quality=95&as=32x32,48x48,72x72,108x108,160x160,240x240,360x360,480x480,540x540,640x640,720x720,1080x1080,1254x1254&from=bu&u=vbH4hNufywmw_LqXE1RsWQfeXyZedGK646juurdq3JE&cs=640x0",
+        "alt": "Афиша новогоднего кинопросмотра и Ненаучной конференции в Горной академии"
+      },
+      "sourceLabel": "МОСГ ВК (wall-106344971_3785)",
+      "sourceUrl": "https://vk.com/wall-106344971_3785"
+    },
+    {
+      "id": "vk-3781",
+      "isoDate": "2026-12-02",
+      "date": "2 декабря 2026",
+      "category": "Студенты",
+      "title": "Школа кураторов и старост «МестоРождения наставников» завершилась!",
+      "summary": "28–29 ноября студенты Горной академии прошли двухдневный интенсив по наставничеству, командной работе и практике для старост.",
+      "details": "28–29 ноября студенты Горной академии провели два насыщенных дня на школе кураторов и старост «МестоРождения наставников», наполненных играми, живым общением и практикой. Участники сплотились в команду и получили рабочие инструменты для наставничества в своих группах.",
+      "image": {
+        "src": "assets/img/news/vk-3781.jpg",
+        "fallbackSrc": "https://sun9-71.userapi.com/s/v1/ig2/1aDOxn655Q-SJqFti-cj6tR9Hn8Au_by2buVRukCuedSLiZqolmnUu0JHgkaG89Dk3exSn6jTc6iuXudEoMy1nuK.jpg?quality=95&as=32x29,48x43,72x65,108x98,160x145,240x217,360x325,480x434,540x488,640x579,720x651,1080x976,1280x1157,1440x1302,1920x1736&from=bu&u=d3LJqmjzSmBVPx-_RMBK_1cJsmgi2Zo_Zrm8UhAYoyY&cs=640x0",
+        "alt": "Участники школы кураторов и старост МестоРождения наставников"
+      },
+      "sourceLabel": "МОСГ ВК (wall-106344971_3781)",
+      "sourceUrl": "https://vk.com/wall-106344971_3781"
+    },
+    {
+      "id": "vk-3775",
+      "isoDate": "2026-12-01",
+      "date": "1 декабря 2026",
+      "category": "Наука",
+      "title": "Исследовательская стажировка студентов Горной академии в Китае",
+      "summary": "В Маньчжурском институте русского языка студенты работали с манипулятором и системами машинного зрения, а также познакомились с культурой Китая.",
+      "details": "С 8 по 14 ноября студенты Горной академии прошли исследовательскую стажировку в Маньчжурском институте русского языка (Китай). В технической части ребята работали с промышленным манипулятором и системами машинного зрения, а в культурной — познакомились с каллиграфией и чайной церемонией.",
+      "image": {
+        "src": "assets/img/news/vk-3775.jpg",
+        "fallbackSrc": "https://sun9-72.userapi.com/s/v1/ig2/0NNWtt8M7Q2w7ONWJcZkwKVhtZBAYuF9VfYY52XKSe9cQveT7eraMGFpynC977gWRagaCeXHSbEjVaVv7yj2k81XPZ8MBw.jpg?quality=95&as=32x24,48x36,72x54,108x81,160x120,240x180,360x270,480x360,540x405,640x480,720x540,1080x810,1280x960,1440x1080,2560x1920&from=bu&u=eAmDfEvdn7c3KSZ4kIKEZZp8b6EfrG8_4GyJqauLk1M&cs=640x0",
+        "alt": "Студенты Горной академии на исследовательской стажировке в Китае"
+      },
+      "sourceLabel": "МОСГ ВК (wall-106344971_3775)",
+      "sourceUrl": "https://vk.com/wall-106344971_3775"
+    },
+    {
+      "id": "vk-3777",
+      "isoDate": "2026-12-01",
+      "date": "1 декабря 2026",
+      "category": "Студенты",
+      "title": "Онлайн-клуб любителей геологии Горной академии для школьников 8–11 классов",
+      "summary": "Преподаватели Горной академии ЗабГУ проводят бесплатные еженедельные мастер-классы по геологии для старшеклассников.",
+      "details": "«Кафедра будущих инженеров ЗабГУ» и Горная академия открыли бесплатный онлайн-клуб любителей геологии для школьников 8–11 классов. Преподаватели академии проводят еженедельные мастер-классы, а студенты делятся опытом учёбы и экспедиций.",
+      "image": {
+        "src": "assets/img/news/vk-3777.jpg",
+        "fallbackSrc": "https://sun9-69.userapi.com/s/v1/ig2/_c-bl8U3Cquby9z_QGbW33iLTtEcl9jSMQc7B0q6-GJWMDkF5_h9tqUB3XNgHg-hKBYn7e3b-uuNWkVGwaeKB7lMeFySew.jpg?quality=95&as=32x40,48x60,72x90,108x135,160x200,240x300,360x450,480x600,540x675,640x800,720x900,1080x1350,1122x1402&from=bu&u=jf1JKBwJak1E2FkYHshJtehJDV9AGZVIu3145cC4LH0&cs=1080x0",
+        "alt": "Афиша онлайн-клуба любителей геологии Горной академии ЗабГУ"
+      },
+      "sourceLabel": "МОСГ ВК (wall-106344971_3777)",
+      "sourceUrl": "https://vk.com/wall-106344971_3777"
+    },
+    {
+      "id": "vk-3773",
+      "isoDate": "2026-11-30",
+      "date": "30 ноября 2026",
+      "category": "Карьера",
+      "title": "Итоги Дня карьеры ЗабГУ с ГРК «Быстринское» и АО «Разрез Харанорский»",
+      "summary": "27 ноября студенты Горной академии встретились с ведущими работодателями отрасли и узнали о стажировках и карьерных треках.",
+      "details": "27 ноября на ул. Бабушкина, 129 прошёл масштабный День карьеры Горной академии ЗабГУ, где студенты пообщались с представителями ГРК «Быстринское», АО «Разрез Харанорский» и других крупных компаний, узнали об условиях практик, стажировок и трудоустройства.",
+      "image": {
+        "src": "assets/img/news/vk-3773.jpg",
+        "fallbackSrc": "https://sun9-49.userapi.com/s/v1/ig2/C0UVAzk0MFX77fsEa0edXYH7aKu42yIuPo9_aPoT5n2DTbMtYtyR_pVG5mbaEM14LOEOQyX55g771EMCHcnLXfHK.jpg?quality=95&crop=208,0,2142,1205&as=32x18,48x27,72x40,108x61,160x90,240x135,360x203,480x270,540x304,640x360,720x405,1080x608,1280x720,1440x810,2142x1205&from=bu&u=fKfErFgaSotgEZgzAvNho3JFCDkUQHNXXaxVRR8wqDc&cs=640x0",
+        "alt": "Студенты на Дне карьеры ЗабГУ с представителями горных компаний"
+      },
+      "sourceLabel": "МОСГ ВК (wall-106344971_3773)",
+      "sourceUrl": "https://vk.com/wall-106344971_3773"
+    },
+    {
+      "id": "vk-3772",
+      "isoDate": "2026-11-30",
+      "date": "30 ноября 2026",
+      "category": "Партнёры",
+      "title": "Встреча старшекурсников Горной академии с представителями «Норникеля»",
+      "summary": "Представители компании рассказали студентам Горного и Энергетического факультетов о масштабах производства, экологических проектах и работе в Забайкалье.",
+      "details": "24 ноября у старшекурсников Горного и Энергетического факультетов прошли встречи с представителями компании «Норникель». Гости рассказали о масштабах производства, экологических инициативах и возможностях работы и практики на предприятиях в Забайкальском крае.",
+      "image": {
+        "src": "assets/img/news/vk-3772.jpg",
+        "fallbackSrc": "https://sun9-81.vkuserphoto.ru/s/v1/ig2/Dmvf3KeMvZJnfgak7KIRl0XKIXH1MjylG9uLApvJGoZZ49kPCvnQfPS5I4E_Iw_QAiVZvqfML3J_Ii6U527sFlS8Sz2QSg.jpg?quality=95&as=32x24,48x36,72x54,108x81,160x120,240x180,360x270,480x360,540x405,640x480,720x540,1080x810,1280x960,1440x1080,2560x1920&from=bu&u=zc1G4ZRvq7PuN0YSKSjYv007XvlPG0LPE1uPHJQs4do&cs=640x0",
+        "alt": "Встреча студентов Горной академии с представителями компании Норникель"
+      },
+      "sourceLabel": "МОСГ ВК (wall-106344971_3772)",
+      "sourceUrl": "https://vk.com/wall-106344971_3772"
     },
     {
       "id": "vk-3764",
@@ -75,56 +217,6 @@ window.GA_NEWS_FEED = {
       "sourceUrl": "https://vk.com/wall-106344971_3763"
     },
     {
-      "id": "vk-3761",
-      "isoDate": "2026-11-26",
-      "date": "26 ноября 2026",
-      "category": "Студенты",
-      "title": "Акция «Подари открытку на День матери» прошла на Горном факультете",
-      "summary": "В холле первого этажа корпуса на Кастринской установили стол с праздничными открытками, чтобы каждый студент мог подписать тёплое поздравление для мамы.",
-      "details": "Предпраздничная акция МОСГ стартовала на площадке Горного факультета в преддверии Дня матери (29 ноября). Любой желающий мог выбрать и подписать поздравительную открытку в холле первого этажа.",
-      "image": {
-        "src": "assets/img/news/vk-3761.jpg",
-        "fallbackSrc": "https://sun9-16.userapi.com/s/v1/ig2/0SM1wiZ49tpt2zrfeD4VLfVR3PqMCiiNtFaQzX9U0MdegRihOk9aR8vn4J9VPCyyKkf3fOcoN-TCmHX7RA6OspiZ.jpg?quality=95&as=32x40,48x60,72x89,108x134,160x199,240x298,360x447,480x596,540x670,640x794,720x894,928x1152&from=bu&u=fiW35Hh00hiQu8cwoY9rx3ywA3J2bYx8v5jgCPk8Zrw&cs=928x0",
-        "objectPosition": "50% 24%",
-        "alt": "Афиша акции Подари открытку на День матери в Горном факультете"
-      },
-      "sourceLabel": "МОСГ ВК (wall-106344971_3761)",
-      "sourceUrl": "https://vk.com/wall-106344971_3761"
-    },
-    {
-      "id": "vk-3757",
-      "isoDate": "2026-11-25",
-      "date": "25 ноября 2026",
-      "category": "Студенты",
-      "title": "Школа наставников Горной академии «Волшебная долина»",
-      "summary": "28–29 ноября на ул. Кастринской, 1, к. 2 прошла двухдневная программа-экспедиция для старост и будущих кураторов с заданиями на командную работу и лидерство.",
-      "details": "Программа Школы наставников «Волшебная долина» 28–29 ноября 2026 года включала испытания в отрядах на сплочение, развитие эмоционального интеллекта, управление временем и подготовку студенческих наставников и старост Горной академии.",
-      "image": {
-        "src": "assets/img/news/vk-3757.jpg",
-        "fallbackSrc": "https://sun9-47.userapi.com/s/v1/ig2/C9cNFHhzB4yNrGLJIC_698D5PFghlgmFnEOYeSxDK9kma3CO6OrcKR2Z_vSFS0k3VUacJ3n3H_Ab7YenE5pyEL0q.jpg?quality=95&as=32x39,48x58,72x88,108x132,160x195,240x292,360x439,480x585,540x658,640x780,720x877,1036x1262&from=bu&u=T79YZISEHpaS5XiFXKD_djtVMAnOzmSz7LlFxRzR0Lk&cs=1036x0",
-        "objectPosition": "50% 52%",
-        "alt": "Команда наставников на афише Школы наставников Горной академии"
-      },
-      "sourceLabel": "МОСГ ВК (wall-106344971_3757)",
-      "sourceUrl": "https://vk.com/wall-106344971_3757"
-    },
-    {
-      "id": "career-day-nov2026",
-      "isoDate": "2026-11-23",
-      "date": "23 ноября 2026",
-      "category": "Карьера",
-      "title": "Ярмарка вакансий «День карьеры» пройдёт 27 ноября для студентов ЗабГУ",
-      "summary": "Встреча с работодателями и карьерные консультации состоятся в 13:00 по адресу ул. Бабушкина, 129 (2 этаж). Участие обязательно для студентов 3–6 курсов.",
-      "details": "Анонс опубликован активом МОСГ 23 ноября 2026 года. Мероприятие ориентировано на студентов старших курсов (3–6 курсы) и открывает прямое взаимодействие с ведущими работодателями Забайкальского края.",
-      "image": {
-        "src": "assets/img/mosg-career-day.jpg",
-        "fallbackSrc": "https://sun9-7.vkuserphoto.ru/s/v1/ig2/EJYLb5EKy0vY0jhA291JTbSf6_HWPqcrPyZ7kW2Jt3hFXwQOCGd_Ds92x370hbQsuAvtYWAEZuKeLmKa7dqa_dCj.jpg?quality=95&as=32x20,48x30,72x45,108x68,160x100,240x151,360x226,480x302,540x339,640x402,720x452,1080x678,1143x718&from=bu&u=ssuO6zLa1bC5ARPGDVr-thL2FRcIJv_-2wdMuwpfEW0&cs=640x0",
-        "alt": "Афиша ярмарки вакансий День карьеры в ЗабГУ"
-      },
-      "sourceLabel": "МОСГ ВК (wall-106344971_3756)",
-      "sourceUrl": "https://vk.com/wall-106344971_3756"
-    },
-    {
       "id": "udokan-practice-2027",
       "isoDate": "2026-11-20",
       "date": "20 ноября 2026",
@@ -141,22 +233,6 @@ window.GA_NEWS_FEED = {
       "sourceUrl": "https://vk.com/wall-106344971_3753"
     },
     {
-      "id": "max-launch-first-snow",
-      "isoDate": "2026-11-16",
-      "date": "16 ноября 2026",
-      "category": "Студенты",
-      "title": "Итоги «Первого горного снега» и запуск канала Горной академии в MAX",
-      "summary": "На сцене выступили 5 команд первокурсников и Хор Горной академии (1-е место — Артемий Филиппов), а 14 ноября запущен официальный канал в мессенджере MAX.",
-      "details": "МОСГ подвёл итоги ежегодного смотра талантов первокурсников «Первый горный снег», где участвовали Хор Горной академии и хореографический коллектив. Двумя днями ранее, 14 ноября 2026 года, академия открыла единый официальный канал в MAX (@id7534000257_gos10).",
-      "image": {
-        "src": "assets/img/mosg-first-snow.jpg",
-        "fallbackSrc": "https://sun9-67.vkuserphoto.ru/s/v1/ig2/zLNkrhcLtNRYlxIgWuh4RVNs_J41nXZMd8a0jOHFVvo_YFo6zDWBnRtAHDnUbnhiecMm1cFyXm1SpxeD4C-ppKND.jpg?quality=95&as=32x23,48x35,72x52,108x78,160x116,240x174,360x260,480x347,540x390,640x463,720x521,885x640&from=bu&cs=885x0",
-        "alt": "Участники фестиваля Первый горный снег на сцене"
-      },
-      "sourceLabel": "МОСГ ВК (wall-106344971_3741)",
-      "sourceUrl": "https://vk.com/wall-106344971_3741"
-    },
-    {
       "id": "rosatom-krasnokamensk",
       "isoDate": "2026-11-14",
       "date": "14 ноября 2026",
@@ -171,86 +247,86 @@ window.GA_NEWS_FEED = {
       },
       "sourceLabel": "ЗабГУ (zabgu.ru)",
       "sourceUrl": "https://zabgu.ru/php/open_news.php?query=gornorudny%27j_divizion_*rosatoma*_i_zabgu_sozdayut_bazovuyu_kafedru_v_krasnokamenske&news_page=3&category=1"
+    }
+  ],
+  "gallery": [
+    {
+      "id": "gal-vk-3794",
+      "isoDate": "2026-12-10",
+      "date": "10 декабря 2026",
+      "category": "Спорт",
+      "title": "Итоги спартакиады ЗабГУ по волейболу — сборные Горной академии",
+      "sourceLabel": "ВКонтакте · МОСГ",
+      "sourceUrl": "https://vk.com/wall-106344971_3794",
+      "src": "assets/img/gallery/gal-vk-3794.jpg",
+      "fallbackSrc": "https://sun9-84.userapi.com/s/v1/ig2/3UPR2WhnuxRxyn7TOdoLmoZoPLMkZ9cdvf7yzbJf5eYWVNdIvA14mUiRMqSy6DeghBdhENwRpaRjZscUA8Vi8P8cOI-vGA.jpg?quality=95&as=32x24,48x36,72x53,108x80,160x119,240x178,360x267,480x356,540x400,640x474,720x534,1080x801,1206x894&from=bu&u=hc5vhbPFrshydMcyGHK8d8NPK4AQAFC_dL1k8CzAgYg&cs=640x0",
+      "objectPosition": "50% 28%",
+      "alt": "Матч команд Горной академии на спартакиаде ЗабГУ по волейболу"
     },
     {
-      "id": "metals-future-grozny",
-      "isoDate": "2026-11-14",
-      "date": "14 ноября 2026",
-      "category": "Наука",
-      "title": "Проект «Металлы будущего» представили на технологической сессии по недропользованию",
-      "summary": "Стратегический технологический проект ЗабГУ в рамках программы «Приоритет-2030» презентован на межвузовской сессии в ГГНТУ (г. Грозный).",
-      "details": "Ключевой стратегический технологический проект университета «Металлы будущего» объединяет исследования по извлечению редких, редкоземельных и цветных металлов и реализуется при участии научных коллективов горно-металлургического блока.",
-      "image": {
-        "src": "assets/img/news-metals.jpg",
-        "fallbackSrc": "https://zabgu.ru/photo/news/images/%2AMetally%27_budushhego%2A_-_proekt_ZabGU_predstavili_na_texnologicheskoj_sessii_v_Groznom_2101416763.jpg",
-        "alt": "Презентация стратегического проекта ЗабГУ Металлы будущего"
-      },
-      "sourceLabel": "ЗабГУ (zabgu.ru)",
-      "sourceUrl": "https://zabgu.ru/php/open_news.php?query=*metally%27_budushhego*_-_proekt_zabgu_predstavili_na_texnologicheskoj_sessii_v_groznom&news_page=3&category=1"
+      "id": "gal-vk-3789",
+      "isoDate": "2026-12-09",
+      "date": "9 декабря 2026",
+      "category": "Общежитие и традиции",
+      "title": "Горная академия — в строю! Сбор более 50 спальных мешков",
+      "sourceLabel": "ВКонтакте · МОСГ",
+      "sourceUrl": "https://vk.com/wall-106344971_3789",
+      "src": "assets/img/gallery/gal-vk-3789.jpg",
+      "fallbackSrc": "https://sun9-66.userapi.com/s/v1/ig2/EwAWRWVNp4L1H9gVlAUTGMJCLxORFeP-R4K1OGz1LkKF1JWe3M65PjLHAew07nyHFhXuqDHXqfAeTTN8DSYisNxHBZeEvA.jpg?quality=95&as=32x43,48x64,72x96,108x144,160x213,240x320,360x480,480x640,540x720,640x853,720x960,1080x1440,1280x1707,1440x1920,1920x2560&from=bu&u=_Vu25MiLnCk0aGeO69LDaFkjU66Ddgo1XZZUtG0Di0U&cs=1080x0",
+      "objectPosition": "50% 30%",
+      "alt": "Студенты и сотрудники Горной академии со спальными мешками для бойцов"
     },
     {
-      "id": "bystra-generation-2027",
-      "isoDate": "2026-11-14",
-      "date": "14 ноября 2026",
-      "category": "Партнёры",
-      "title": "Быстринский ГОК открыл набор студентов ЗабГУ в программу «Поколение БЫСТРЫх»",
-      "summary": "За 5 лет практику на Быстринском ГОК прошли 483 студента ЗабГУ, из которых 118 стали постоянными сотрудниками предприятия.",
-      "details": "Программа оплачиваемой стажировки и практики на 2027 год ориентирована на студентов горных, геологических, обогатительных и энергетических специальностей. Подтверждённая статистика ЗабГУ за 5 лет — 483 практиканта и 118 трудоустроенных выпускников и студентов.",
-      "image": {
-        "src": "assets/img/news-bystra.jpg",
-        "fallbackSrc": "https://zabgu.ru/photo/news/images/Nachat%27_kar%27eru_s_praktiki_-_By%27strinskij_GOK_priglashaet_studentov_ZabGU_v_%2APokolenie_BY%27STRY%27x%2A_845078943.jpg",
-        "alt": "Программа стажировок Поколение БЫСТРЫх Быстринского ГОК"
-      },
-      "sourceLabel": "ЗабГУ (zabgu.ru)",
-      "sourceUrl": "https://zabgu.ru/php/open_news.php?query=nachat%27_kar%27eru_s_praktiki_-_by%27strinskij_gok_priglashaet_studentov_zabgu_v_*pokolenie_by%27stry%27x*&news_page=3&category=1"
+      "id": "gal-vk-3781",
+      "isoDate": "2026-12-02",
+      "date": "2 декабря 2026",
+      "category": "Общежитие и традиции",
+      "title": "Школа кураторов и старост «МестоРождения наставников»",
+      "sourceLabel": "ВКонтакте · МОСГ",
+      "sourceUrl": "https://vk.com/wall-106344971_3781",
+      "src": "assets/img/gallery/gal-vk-3781.jpg",
+      "fallbackSrc": "https://sun9-71.userapi.com/s/v1/ig2/1aDOxn655Q-SJqFti-cj6tR9Hn8Au_by2buVRukCuedSLiZqolmnUu0JHgkaG89Dk3exSn6jTc6iuXudEoMy1nuK.jpg?quality=95&as=32x29,48x43,72x65,108x98,160x145,240x217,360x325,480x434,540x488,640x579,720x651,1080x976,1280x1157,1440x1302,1920x1736&from=bu&u=d3LJqmjzSmBVPx-_RMBK_1cJsmgi2Zo_Zrm8UhAYoyY&cs=640x0",
+      "objectPosition": "50% 28%",
+      "alt": "Участники школы кураторов и старост МестоРождения наставников"
     },
     {
-      "id": "mineral-raw-roundtable",
-      "isoDate": "2026-11-05",
-      "date": "5 ноября 2026",
-      "category": "Наука",
-      "title": "Исследования минерального сырья Забайкалья обсудили в рамках «НАУКА 0+»",
-      "summary": "Д.т.н., профессор Лидия Шумилова (грантополучатель РНФ) представила разработки в области переработки редких, редкоземельных и цветных металлов.",
-      "details": "Круглый стол на площадке ЗабГУ в рамках Всероссийского фестиваля «НАУКА 0+» был посвящён экологически безопасным и технологически эффективным методам извлечения ценных компонентов из руд Забайкальского края.",
-      "image": {
-        "src": "assets/img/news-shumilova.jpg",
-        "fallbackSrc": "https://zabgu.ru/photo/news/images/V_ZabGU_obsudyat_issledovaniya_mineral%27nogo_sy%27r%27ya_Zabajkal%27ya_1503967840.jpg",
-        "alt": "Профессор Лидия Шумилова выступает на научном форуме"
-      },
-      "sourceLabel": "ЗабГУ (zabgu.ru)",
-      "sourceUrl": "https://zabgu.ru/php/open_news.php?query=v_zabgu_obsudyat_issledovaniya_mineral%27nogo_sy%27r%27ya_zabajkal%27ya&news_page=5&category=1"
+      "id": "gal-vk-3775",
+      "isoDate": "2026-12-01",
+      "date": "1 декабря 2026",
+      "category": "ИТ и наука",
+      "title": "Исследовательская стажировка студентов Горной академии в Китае",
+      "sourceLabel": "ВКонтакте · МОСГ",
+      "sourceUrl": "https://vk.com/wall-106344971_3775",
+      "src": "assets/img/gallery/gal-vk-3775.jpg",
+      "fallbackSrc": "https://sun9-72.userapi.com/s/v1/ig2/0NNWtt8M7Q2w7ONWJcZkwKVhtZBAYuF9VfYY52XKSe9cQveT7eraMGFpynC977gWRagaCeXHSbEjVaVv7yj2k81XPZ8MBw.jpg?quality=95&as=32x24,48x36,72x54,108x81,160x120,240x180,360x270,480x360,540x405,640x480,720x540,1080x810,1280x960,1440x1080,2560x1920&from=bu&u=eAmDfEvdn7c3KSZ4kIKEZZp8b6EfrG8_4GyJqauLk1M&cs=640x0",
+      "objectPosition": "50% 26%",
+      "alt": "Студенты Горной академии на исследовательской стажировке в Китае"
     },
     {
-      "id": "spartakiada-first-place",
-      "isoDate": "2026-10-19",
-      "date": "19 октября 2026",
-      "category": "Студенты",
-      "title": "Горная академия заняла 1-е общекомандное место на Спартакиаде первокурсников",
-      "summary": "Сборные первокурсников и группа поддержки принесли Горной академии абсолютное лидерство среди всех дисциплин Спартакиады ЗабГУ.",
-      "details": "На закрытии Спартакиады первокурсников ЗабГУ 19 октября 2026 года объявлена безоговорочная победа команды Горной академии в общем зачёте по итогам всех спортивных видов.",
-      "image": {
-        "src": "assets/img/mosg-cheer.jpg",
-        "fallbackSrc": "https://sun9-77.vkuserphoto.ru/s/v1/ig2/NdKoxSggFbrKbegb6TwoNpTQhrslV_sZUQTIV8eUC78R4HoOeM2q3xn6re7RAQfj7jHbm4waf3cJK8KA8HgrFc1q.jpg?quality=95&as=32x21,48x32,72x48,108x72,160x107,240x160,360x240,480x320,540x360,640x427,720x480,1080x720,1280x854,1339x893&from=bu&cs=1280x0",
-        "alt": "Группа поддержки Горной академии на Спартакиаде первокурсников ЗабГУ"
-      },
-      "sourceLabel": "МОСГ ВК (wall-106344971_3625)",
-      "sourceUrl": "https://vk.com/wall-106344971_3625"
+      "id": "gal-vk-3773",
+      "isoDate": "2026-11-30",
+      "date": "30 ноября 2026",
+      "category": "Общежитие и традиции",
+      "title": "День карьеры ЗабГУ с работодателями горной отрасли",
+      "sourceLabel": "ВКонтакте · МОСГ",
+      "sourceUrl": "https://vk.com/wall-106344971_3773",
+      "src": "assets/img/gallery/gal-vk-3773.jpg",
+      "fallbackSrc": "https://sun9-49.userapi.com/s/v1/ig2/C0UVAzk0MFX77fsEa0edXYH7aKu42yIuPo9_aPoT5n2DTbMtYtyR_pVG5mbaEM14LOEOQyX55g771EMCHcnLXfHK.jpg?quality=95&crop=208,0,2142,1205&as=32x18,48x27,72x40,108x61,160x90,240x135,360x203,480x270,540x304,640x360,720x405,1080x608,1280x720,1440x810,2142x1205&from=bu&u=fKfErFgaSotgEZgzAvNho3JFCDkUQHNXXaxVRR8wqDc&cs=640x0",
+      "objectPosition": "50% 30%",
+      "alt": "Студенты на Дне карьеры ЗабГУ с представителями горных компаний"
     },
     {
-      "id": "geofox-casein-may2026",
-      "isoDate": "2026-05-25",
-      "date": "25 мая 2026",
-      "category": "Наука",
-      "title": "Команда «GeoFox» стала серебряным призёром чемпионата CASE-IN",
-      "summary": "Студенты ЗабГУ Алексей Исаков, Игорь Распопин, Софья Белокрылова и Анна Овчаренко заняли 2-е место по направлению «Горное дело».",
-      "details": "По итогам финального этапа Международного инженерного чемпионата CASE-IN сборная команда «GeoFox» Горного факультета ЗабГУ завоевала серебряные медали среди сильнейших горных команд страны.",
-      "image": {
-        "src": "assets/img/mosg-geofox-casein.jpg",
-        "fallbackSrc": "https://sun9-67.vkuserphoto.ru/s/v1/ig2/oyyQlmr3ByfgbUFcZN7IfRCKJ-L9OXxaW_I4VpUfBbQWLWiO_TL_TqhxhIklUM9PWpH1o4WhllJugiejpPgY-6IA.jpg?quality=95&as=32x24,48x36,72x54,108x81,160x120,240x180,360x270,480x360,540x405,640x480,720x540,1080x810,1280x960,1440x1080,2560x1920&from=bu&cs=1280x0",
-        "alt": "Команда GeoFox с дипломом серебряных призёров CASE-IN"
-      },
-      "sourceLabel": "МОСГ ВК (wall-106344971_3519)",
-      "sourceUrl": "https://vk.com/wall-106344971_3519"
+      "id": "gal-vk-3772",
+      "isoDate": "2026-11-30",
+      "date": "30 ноября 2026",
+      "category": "ИТ и наука",
+      "title": "Встреча старшекурсников Горной академии с представителями «Норникеля»",
+      "sourceLabel": "ВКонтакте · МОСГ",
+      "sourceUrl": "https://vk.com/wall-106344971_3772",
+      "src": "assets/img/gallery/gal-vk-3772.jpg",
+      "fallbackSrc": "https://sun9-81.vkuserphoto.ru/s/v1/ig2/Dmvf3KeMvZJnfgak7KIRl0XKIXH1MjylG9uLApvJGoZZ49kPCvnQfPS5I4E_Iw_QAiVZvqfML3J_Ii6U527sFlS8Sz2QSg.jpg?quality=95&as=32x24,48x36,72x54,108x81,160x120,240x180,360x270,480x360,540x405,640x480,720x540,1080x810,1280x960,1440x1080,2560x1920&from=bu&u=zc1G4ZRvq7PuN0YSKSjYv007XvlPG0LPE1uPHJQs4do&cs=640x0",
+      "objectPosition": "50% 28%",
+      "alt": "Встреча студентов Горной академии с представителями компании Норникель"
     }
   ]
 };

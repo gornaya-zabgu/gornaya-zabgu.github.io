@@ -5060,6 +5060,57 @@ div[id="about-tracks"] {
   color: var(--ink);
 }
 
+.sl-gal-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 16px;
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+}
+
+.sl-gal-bar-note {
+  font-size: 0.85rem;
+  color: var(--ink-secondary);
+}
+
+.sl-gal-bar-note strong {
+  color: var(--ink);
+}
+
+.sl-gal-bar-link {
+  font-size: 0.83rem;
+  font-weight: 700;
+  color: var(--brand);
+  white-space: nowrap;
+}
+
+.sl-gal-bar-link:hover {
+  text-decoration: underline;
+}
+
+.sl-gal-footer {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+}
+
+.sl-gal-footer-note {
+  font-size: 0.82rem;
+  color: var(--ink-muted);
+  line-height: 1.45;
+  flex: 1 1 280px;
+}
+
 .sl-chronicle-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -5967,6 +6018,15 @@ div[id="about-tracks"] {
     width: 100%;
     padding: 8px 10px;
     text-align: center;
+  }
+  .sl-gal-bar,
+  .sl-gal-footer {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .sl-gal-footer .btn {
+    width: 100%;
+    justify-content: center;
   }
   .sl-join-strip {
     padding: 20px 18px;

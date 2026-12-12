@@ -17,8 +17,14 @@ $ErrorActionPreference = 'Stop'
 $Root = Split-Path -Parent $PSScriptRoot
 $FeedPath = Join-Path $Root 'data\news-feed.js'
 $ImgDir = Join-Path $Root 'assets\img\news'
+$GalleryDir = Join-Path $Root 'assets\img\gallery'
 $FeedPrefix = 'window.GA_NEWS_FEED = '
 $MaxItems = 15
+$MaxGalleryItems = 6
+$GalleryMaxWidth = 960
+$NewsMaxWidth = 1080
+$JpegQuality = 78
+$ImageExts = @('.jpg', '.jpeg', '.png', '.webp')
 $VkDomain = 'mosg_mining'
 $VkOwnerId = '-106344971'
 $ZabguBase = 'https://zabgu.ru'
@@ -38,6 +44,16 @@ $MiningRegex = '(?i)(горн(?:ая|ой|ую|ый|ого|ое|ых|ым|ом|�
 $CareerRegex = '(?i)(ваканс|карьер|практик|стажировк|трудоустр|работодател|день\s+карьер|набор)'
 $PartnerRegex = '(?i)(быстрин|удокан|росатом|ппгхо|хиагд|мангазе|алрос|суэк|ареал|highland|micromine|полюс|соглашен|базов(?:ая|ую)\s+кафедр|партн[её]р)'
 $ScienceRegex = '(?i)(наук|конференц|case-in|кейс|рнф|грант|исследован|металлы\s+будущ|лаборатор|ноц|компас|форум|приоритет)'
+$GalSportRegex = '(?i)(спорт|спартакиад|волейбол|баскетбол|дартс|турнир|залинг|футбол|матч|соревнован|гонк|туризм)'
+$GalCultureRegex = '(?i)(хор|концерт|сцен|снег|варвар|творч|музык|танц|фестивал|песн|выступлен)'
+$GalTechRegex = '(?i)(?:(?<![А-Яа-яЁёA-Za-z0-9_])ит(?![А-Яа-яЁёA-Za-z0-9_])|имк|наук|case-in|компас|чемпионат|музей|инженер|игр|хакатон|цифров|лаборатор)'
+
+function Get-GalleryCategory([string]$Text) {
+    if ($Text -match $GalSportRegex) { return 'Спорт' }
+    if ($Text -match $GalCultureRegex) { return 'Творчество и Хор' }
+    if ($Text -match $GalTechRegex) { return 'ИТ и наука' }
+    return 'Общежитие и традиции'
+}
 
 function Format-RuDate([datetime]$Dt) {
     return "$($Dt.Day) $($RuMonthsGen[$Dt.Month]) $($Dt.Year)"
@@ -130,12 +146,17 @@ function Load-Feed {
             updatedLabel = ''
             sources      = @('vk.com/mosg_mining', 'zabgu.ru')
             items        = @()
+            gallery      = @()
         }
     }
     $raw = [System.IO.File]::ReadAllText($FeedPath, [System.Text.Encoding]::UTF8).Trim()
     if ($raw.StartsWith($FeedPrefix)) { $raw = $raw.Substring($FeedPrefix.Length).Trim() }
     if ($raw.EndsWith(';')) { $raw = $raw.Substring(0, $raw.Length - 1).Trim() }
-    return ($raw | ConvertFrom-Json)
+    $obj = $raw | ConvertFrom-Json
+    if (-not ($obj.PSObject.Properties['gallery'])) {
+        $obj | Add-Member -NotePropertyName gallery -NotePropertyValue @() -Force
+    }
+    return $obj
 }
 
 function Save-Feed($FeedObj) {
@@ -185,14 +206,28 @@ function Get-ZabguDetail([string]$DetailUrl, [string]$FallbackTitle) {
     }
 }
 
-function Get-VkItems([System.Collections.Generic.HashSet[string]]$ExistingKeys) {
+function Get-VkPhotoUrl($Attachments, [int]$MaxPrefWidth = 1080) {
+    foreach ($att in @($Attachments)) {
+        if ($att.type -eq 'photo' -and $att.photo -and $att.photo.sizes) {
+            $sizes = @($att.photo.sizes)
+            $pref = @($sizes | Where-Object { ([int]$_.width) -gt 0 -and ([int]$_.width) -le $MaxPrefWidth } | Sort-Object { [int]$_.width } -Descending)
+            $chosen = if ($pref.Count -gt 0) { $pref[0] } else { ($sizes | Sort-Object { [int]$_.width } | Select-Object -First 1) }
+            if ($chosen -and $chosen.url) {
+                return [string]$chosen.url
+            }
+        }
+    }
+    return $null
+}
+
+function Get-VkWallPosts([int]$Count = 25) {
     $token = ($env:VK_SERVICE_TOKEN + '').Trim()
     if (-not $token) {
         Write-Host '[VK] Токен VK_SERVICE_TOKEN не задан — пропуск синхронизации ВКонтакте.'
         return @()
     }
 
-    $url = "https://api.vk.com/method/wall.get?domain=$VkDomain&count=15&v=5.199&access_token=$([uri]::EscapeDataString($token))"
+    $url = "https://api.vk.com/method/wall.get?domain=$VkDomain&count=$Count&v=5.199&access_token=$([uri]::EscapeDataString($token))"
     try {
         $payload = (Invoke-Utf8Get $url) | ConvertFrom-Json
     } catch {
@@ -205,8 +240,12 @@ function Get-VkItems([System.Collections.Generic.HashSet[string]]$ExistingKeys) 
         return @()
     }
 
+    return ,@($payload.response.items)
+}
+
+function Build-VkNewsItems($Posts, [System.Collections.Generic.HashSet[string]]$ExistingKeys) {
     $results = @()
-    foreach ($post in $payload.response.items) {
+    foreach ($post in @($Posts)) {
         if ($post.marked_as_ads -eq 1 -or -not $post.id) { continue }
         $sourceUrl = "https://vk.com/wall${VkOwnerId}_$($post.id)"
         if ($ExistingKeys.Contains((Get-CanonicalKey $sourceUrl))) { continue }
@@ -229,17 +268,7 @@ function Get-VkItems([System.Collections.Generic.HashSet[string]]$ExistingKeys) 
         $summary = Truncate-Words $body 210
         $details = Truncate-Words ($cleaned -replace "`n", ' ') 900
 
-        $photoUrl = $null
-        if ($atts) {
-            foreach ($att in $atts) {
-                if ($att.type -eq 'photo' -and $att.photo.sizes) {
-                    $pref = $att.photo.sizes | Where-Object { $_.width -le 1280 } | Sort-Object width -Descending | Select-Object -First 1
-                    if (-not $pref) { $pref = $att.photo.sizes | Sort-Object width -Descending | Select-Object -First 1 }
-                    if ($pref.url) { $photoUrl = $pref.url; break }
-                }
-            }
-        }
-
+        $photoUrl = Get-VkPhotoUrl $atts $NewsMaxWidth
         $epoch = [datetimeoffset]::FromUnixTimeSeconds([int64]$post.date).ToOffset([timespan]::FromHours(9)).DateTime
         $imgSrc = if ($photoUrl) { $photoUrl } else { 'assets/img/mosg-hardhats.jpg' }
 
@@ -263,6 +292,56 @@ function Get-VkItems([System.Collections.Generic.HashSet[string]]$ExistingKeys) 
 
     Write-Host "[VK] Получено новых релевантных записей: $($results.Count)"
     return ,$results
+}
+
+function Build-VkGalleryItems($Posts, [System.Collections.Generic.HashSet[string]]$ExistingGalleryKeys) {
+    $results = @()
+    $seenUrls = New-Object 'System.Collections.Generic.HashSet[string]'
+    foreach ($post in @($Posts)) {
+        if ($post.marked_as_ads -eq 1 -or -not $post.id) { continue }
+        $sourceUrl = "https://vk.com/wall${VkOwnerId}_$($post.id)"
+        $key = Get-CanonicalKey $sourceUrl
+        if ($ExistingGalleryKeys.Contains($key) -or $seenUrls.Contains($key)) { continue }
+
+        $rawText = ($post.text + '').Trim()
+        $atts = $post.attachments
+        if ((-not $atts -or $atts.Count -eq 0) -and $post.copy_history -and $post.copy_history.Count -gt 0) {
+            $atts = $post.copy_history[0].attachments
+            if (-not $rawText) { $rawText = ($post.copy_history[0].text + '').Trim() }
+        }
+
+        $photoUrl = Get-VkPhotoUrl $atts $NewsMaxWidth
+        if (-not $photoUrl) { continue }
+
+        $null = $seenUrls.Add($key)
+        $cleaned = Clean-VkText $rawText
+        $firstLine = if ($cleaned) { ($cleaned -split "`n")[0] } else { '' }
+        $headLine = [regex]::Replace($firstLine, '^[^\p{L}\p{N}«"]+', '').Trim()
+        $title = if ($headLine) { Truncate-Words $headLine 95 } else { 'Фотохроника МОСГ' }
+        $epoch = [datetimeoffset]::FromUnixTimeSeconds([int64]$post.date).ToOffset([timespan]::FromHours(9)).DateTime
+
+        $results += [pscustomobject]@{
+            id             = "gal-vk-$($post.id)"
+            isoDate        = $epoch.ToString('yyyy-MM-dd')
+            date           = Format-RuDate $epoch
+            category       = Get-GalleryCategory ($cleaned + ' ' + $title)
+            title          = $title
+            sourceLabel    = 'ВКонтакте · МОСГ'
+            sourceUrl      = $sourceUrl
+            src            = $photoUrl
+            fallbackSrc    = $photoUrl
+            objectPosition = '50% 28%'
+            alt            = $title
+        }
+    }
+
+    Write-Host "[VK] Получено новых фото для фотоленты: $($results.Count)"
+    return ,$results
+}
+
+function Get-VkItems([System.Collections.Generic.HashSet[string]]$ExistingKeys) {
+    $posts = Get-VkWallPosts 15
+    return ,(Build-VkNewsItems $posts $ExistingKeys)
 }
 
 function Get-ZabguItems([System.Collections.Generic.HashSet[string]]$ExistingKeys) {
@@ -342,8 +421,57 @@ function Get-ZabguItems([System.Collections.Generic.HashSet[string]]$ExistingKey
     return ,$results
 }
 
-function Cache-ItemImage($Item) {
-    $src = ($Item.image.src + '').Trim()
+function Compress-ImageBytes([byte[]]$RawBytes, [int]$MaxWidth = 960, [int]$Quality = 78) {
+    if (-not $RawBytes -or $RawBytes.Length -lt 1000) {
+        return @{ Bytes = $RawBytes; Ext = '' }
+    }
+    Add-Type -AssemblyName System.Drawing
+    $ms = New-Object System.IO.MemoryStream(,$RawBytes)
+    $outMs = New-Object System.IO.MemoryStream
+    $img = $null
+    $bmp = $null
+    $g = $null
+    $encParams = $null
+    try {
+        $img = [System.Drawing.Image]::FromStream($ms)
+        $w = $img.Width
+        $h = $img.Height
+        $wasResized = $false
+        if ($MaxWidth -gt 0 -and $w -gt $MaxWidth) {
+            $h = [int][math]::Max(1, [math]::Round($h * ($MaxWidth / [double]$w)))
+            $w = $MaxWidth
+            $wasResized = $true
+        }
+        $bmp = New-Object System.Drawing.Bitmap($w, $h, [System.Drawing.Imaging.PixelFormat]::Format24bppRgb)
+        $g = [System.Drawing.Graphics]::FromImage($bmp)
+        $g.Clear([System.Drawing.Color]::White)
+        $g.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
+        $g.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::HighQuality
+        $g.PixelOffsetMode = [System.Drawing.Drawing2D.PixelOffsetMode]::HighQuality
+        $g.DrawImage($img, 0, 0, $w, $h)
+        $codec = [System.Drawing.Imaging.ImageCodecInfo]::GetImageEncoders() | Where-Object { $_.MimeType -eq 'image/jpeg' } | Select-Object -First 1
+        $encParams = New-Object System.Drawing.Imaging.EncoderParameters(1)
+        $encParams.Param[0] = New-Object System.Drawing.Imaging.EncoderParameter([System.Drawing.Imaging.Encoder]::Quality, [int64]$Quality)
+        $bmp.Save($outMs, $codec, $encParams)
+        $outBytes = $outMs.ToArray()
+        if ($outBytes.Length -ge 1000 -and ($outBytes.Length -lt $RawBytes.Length -or $wasResized)) {
+            return @{ Bytes = $outBytes; Ext = '.jpg' }
+        }
+    } catch {
+        Write-Warning "[IMG] Предупреждение сжатия System.Drawing: $($_.Exception.Message)"
+    } finally {
+        if ($encParams) { $encParams.Dispose() }
+        if ($g) { $g.Dispose() }
+        if ($bmp) { $bmp.Dispose() }
+        if ($img) { $img.Dispose() }
+        if ($outMs) { $outMs.Dispose() }
+        if ($ms) { $ms.Dispose() }
+    }
+    return @{ Bytes = $RawBytes; Ext = '' }
+}
+
+function Save-CompressedRemoteImage($ImgObj, [string]$TargetDir, [string]$RelPrefix, [string]$ItemId, [int]$MaxWidth) {
+    $src = ($ImgObj.src + '').Trim()
     if (-not ($src.StartsWith('http://') -or $src.StartsWith('https://'))) { return $false }
 
     $ext = '.jpg'
@@ -351,55 +479,119 @@ function Cache-ItemImage($Item) {
     if ($uriPath.EndsWith('.png')) { $ext = '.png' }
     elseif ($uriPath.EndsWith('.webp')) { $ext = '.webp' }
 
-    if (-not (Test-Path $ImgDir)) { New-Item -ItemType Directory -Path $ImgDir -Force | Out-Null }
-    $fileName = "$($Item.id)$ext"
-    $target = Join-Path $ImgDir $fileName
+    if (-not (Test-Path $TargetDir)) { New-Item -ItemType Directory -Path $TargetDir -Force | Out-Null }
     try {
         $bytes = Invoke-BytesGet $src
         if ($bytes.Length -lt 1000) { return $false }
-        [System.IO.File]::WriteAllBytes($target, $bytes)
-        $Item.image.fallbackSrc = $src
-        $Item.image.src = "assets/img/news/$fileName"
+        $compressed = Compress-ImageBytes $bytes $MaxWidth $JpegQuality
+        if ($compressed.Ext) { $ext = $compressed.Ext }
+        $fileName = "$ItemId$ext"
+        $target = Join-Path $TargetDir $fileName
+        foreach ($oldExt in $ImageExts) {
+            $oldVariant = Join-Path $TargetDir "$ItemId$oldExt"
+            if ($oldVariant -ne $target -and (Test-Path $oldVariant)) {
+                Remove-Item -LiteralPath $oldVariant -Force
+            }
+        }
+        [System.IO.File]::WriteAllBytes($target, $compressed.Bytes)
+        $ImgObj.fallbackSrc = $src
+        $ImgObj.src = "$RelPrefix/$fileName"
         return $true
     } catch {
-        Write-Warning "[IMG] Не удалось скачать фото для $($Item.id): $($_.Exception.Message)"
+        Write-Warning "[IMG] Не удалось скачать фото для ${ItemId}: $($_.Exception.Message)"
         return $false
     }
 }
 
+function Cache-ItemImage($Item) {
+    return (Save-CompressedRemoteImage $Item.image $ImgDir 'assets/img/news' $Item.id $NewsMaxWidth)
+}
+
+function Cache-GalleryImage($Item) {
+    return (Save-CompressedRemoteImage $Item $GalleryDir 'assets/img/gallery' $Item.id $GalleryMaxWidth)
+}
+
+function Remove-StaleImages([string]$DirPath, [string]$RelPrefix, [System.Collections.Generic.HashSet[string]]$ActivePaths) {
+    if (-not (Test-Path $DirPath)) { return 0 }
+    $leaf = Split-Path -Leaf $DirPath
+    if ($leaf -notin @('news', 'gallery')) { return 0 }
+    $removed = 0
+    foreach ($f in (Get-ChildItem -LiteralPath $DirPath -File)) {
+        if ($f.Extension.ToLowerInvariant() -notin $ImageExts) { continue }
+        $rel = "$RelPrefix/$($f.Name)"
+        if (-not $ActivePaths.Contains($rel)) {
+            Remove-Item -LiteralPath $f.FullName -Force
+            $removed++
+        }
+    }
+    return $removed
+}
+
 $feed = Load-Feed
 $existingItems = @($feed.items)
+$existingGallery = @($feed.gallery)
 $existingKeys = New-Object 'System.Collections.Generic.HashSet[string]'
 foreach ($it in $existingItems) {
     if ($it.sourceUrl) { $null = $existingKeys.Add((Get-CanonicalKey $it.sourceUrl)) }
 }
+$existingGalKeys = New-Object 'System.Collections.Generic.HashSet[string]'
+foreach ($g in $existingGallery) {
+    if ($g.sourceUrl) { $null = $existingGalKeys.Add((Get-CanonicalKey $g.sourceUrl)) }
+}
 
+$vkPosts = @(Get-VkWallPosts 25)
 $newItems = @(
-    @(Get-VkItems $existingKeys) + @(Get-ZabguItems $existingKeys) |
+    @(Build-VkNewsItems $vkPosts $existingKeys) + @(Get-ZabguItems $existingKeys) |
+    Where-Object { $_ -is [pscustomobject] -and $_.id }
+)
+$newGallery = @(
+    @(Build-VkGalleryItems $vkPosts $existingGalKeys) |
     Where-Object { $_ -is [pscustomobject] -and $_.id }
 )
 
+$mergedItems = @($newItems + $existingItems) | Sort-Object -Property @{ Expression = { $_.isoDate }; Descending = $true }, @{ Expression = { $_.id }; Descending = $true } | Select-Object -First $MaxItems
+$mergedGallery = @($newGallery + $existingGallery) | Sort-Object -Property @{ Expression = { $_.isoDate }; Descending = $true }, @{ Expression = { $_.id }; Descending = $true } | Select-Object -First $MaxGalleryItems
+
 $cachedCount = 0
 if ($DownloadImages) {
-    foreach ($it in ($newItems + $existingItems)) {
+    foreach ($it in $mergedItems) {
         if (Cache-ItemImage $it) { $cachedCount++ }
+    }
+    foreach ($g in $mergedGallery) {
+        if (Cache-GalleryImage $g) { $cachedCount++ }
     }
 }
 
-if ($newItems.Count -eq 0 -and $cachedCount -eq 0 -and -not $Touch) {
-    Write-Output '[Sync] Новых записей не найдено — data/news-feed.js актуален.'
+$prunedCount = 0
+if ($mergedItems.Count -gt 0) {
+    $activeNews = New-Object 'System.Collections.Generic.HashSet[string]'
+    foreach ($it in $mergedItems) {
+        if ($it.image -and $it.image.src) { $null = $activeNews.Add(($it.image.src -replace '\\', '/')) }
+    }
+    $prunedCount += Remove-StaleImages $ImgDir 'assets/img/news' $activeNews
+}
+if ($mergedGallery.Count -gt 0) {
+    $activeGal = New-Object 'System.Collections.Generic.HashSet[string]'
+    foreach ($g in $mergedGallery) {
+        if ($g.src) { $null = $activeGal.Add(($g.src -replace '\\', '/')) }
+    }
+    $prunedCount += Remove-StaleImages $GalleryDir 'assets/img/gallery' $activeGal
+}
+
+if ($newItems.Count -eq 0 -and $newGallery.Count -eq 0 -and $cachedCount -eq 0 -and $prunedCount -eq 0 -and -not $Touch) {
+    Write-Output '[Sync] Новых записей и фото не найдено — data/news-feed.js актуален.'
     exit 0
 }
 
-$merged = @($newItems + $existingItems) | Sort-Object -Property @{ Expression = { $_.isoDate }; Descending = $true }, @{ Expression = { $_.id }; Descending = $true } | Select-Object -First $MaxItems
 $nowChita = [datetimeoffset]::UtcNow.ToOffset([timespan]::FromHours(9))
 
 $outFeed = [pscustomobject]@{
     updatedAt    = $nowChita.ToString('yyyy-MM-ddTHH:mm:sszzz')
     updatedLabel = Format-RuDate $nowChita.DateTime
     sources      = @('vk.com/mosg_mining', 'zabgu.ru')
-    items        = @($merged)
+    items        = @($mergedItems)
+    gallery      = @($mergedGallery)
 }
 
 Save-Feed $outFeed
-Write-Output "[Sync] Обновлён data/news-feed.js: всего=$($merged.Count), новых=$($newItems.Count), скачано фото=$cachedCount"
+Write-Output "[Sync] Обновлён data/news-feed.js: новостей=$($mergedItems.Count) (+$($newItems.Count)), фотолента=$($mergedGallery.Count) (+$($newGallery.Count)), скачано=$cachedCount, удалено старых=$prunedCount"

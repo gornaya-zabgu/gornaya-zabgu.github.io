@@ -21,6 +21,9 @@ jobs:
         with:
           python-version: '3.12'
 
+      - name: Установить Pillow для сжатия изображений
+        run: python3 -m pip install --quiet pillow
+
       - name: Синхронизировать новости из ВК и zabgu.ru
         env:
           VK_SERVICE_TOKEN: ${{ secrets.VK_SERVICE_TOKEN }}
@@ -28,11 +31,11 @@ jobs:
 
       - name: Зафиксировать обновления ленты
         run: |
-          if [ -n "$(git status --porcelain data/news-feed.js assets/img/news/)" ]; then
+          if [ -n "$(git status --porcelain data/news-feed.js assets/img/news/ assets/img/gallery/)" ]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add data/news-feed.js assets/img/news/
-            git commit -m "chore(news): автообновление ленты новостей"
+            git add -A data/news-feed.js assets/img/news/ assets/img/gallery/
+            git commit -m "chore(news): автообновление ленты и свежих фото"
             git push
           else
             echo "Новых новостей нет."
