@@ -94,9 +94,6 @@
       return activeCat === 'Все' || n.category === activeCat;
     });
     var visibleNews = state.showAllNews ? filteredNews : filteredNews.slice(0, 3);
-    var syncNoteHtml = (window.GA_NEWS_FEED && window.GA_NEWS_FEED.updatedLabel)
-      ? '<p class="news-sync-note">Актуально на ' + esc(window.GA_NEWS_FEED.updatedLabel) + '</p>'
-      : '';
 
     var newsPillsHtml = newsCategories.map(function (cat) {
       var cls = cat === activeCat ? 'filter-pill is-active' : 'filter-pill';
@@ -217,7 +214,6 @@
             '<div>' +
               '<span class="eyebrow">Лента событий</span>' +
               '<h2 class="section-title">Новости академии и МОСГ</h2>' +
-              syncNoteHtml +
             '</div>' +
             '<div class="pill-row" role="group" aria-label="Фильтр новостей">' + newsPillsHtml + '</div>' +
           '</div>' +
@@ -1241,15 +1237,6 @@
           eventsToggleHtml +
         '</div>';
     } else {
-      var syncUpdated = (window.GA_NEWS_FEED && window.GA_NEWS_FEED.updatedLabel)
-        ? ('Актуально на ' + esc(window.GA_NEWS_FEED.updatedLabel))
-        : '';
-      var galBarHtml =
-        '<div class="sl-gal-bar">' +
-          (syncUpdated ? '<div class="sl-gal-bar-note">' + syncUpdated + '</div>' : '<div></div>') +
-          '<a href="https://vk.com/albums-106344971" target="_blank" rel="noopener noreferrer" class="btn btn--secondary btn--sm">Все альбомы ВК ↗</a>' +
-        '</div>';
-
       var galCardsHtml = freshGallery.map(function (g) {
         return (
           '<button type="button" class="sl-gal-item" data-open-lightbox="gallery" data-lightbox-id="' + esc(g.id) + '" aria-label="Открыть фото: ' + esc(g.title) + '">' +
@@ -1268,10 +1255,15 @@
         );
       }).join('');
 
+      var galMoreHtml =
+        '<div class="section-toggle-wrap">' +
+          '<a href="https://vk.com/albums-106344971" target="_blank" rel="noopener noreferrer" class="btn btn--secondary btn--sm">Все альбомы ВК ↗</a>' +
+        '</div>';
+
       hubBodyHtml =
         '<div class="sl-hub-body">' +
-          galBarHtml +
           '<div class="sl-gallery-grid">' + galCardsHtml + '</div>' +
+          galMoreHtml +
         '</div>';
     }
 
